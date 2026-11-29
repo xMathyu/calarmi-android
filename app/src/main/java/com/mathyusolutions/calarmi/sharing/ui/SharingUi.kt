@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -99,6 +98,7 @@ import java.time.format.FormatStyle
 import java.util.Date
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 // ---------------------------------------------------------- Textos y enviar
 
@@ -166,7 +166,7 @@ object ShareTexts {
 @Composable
 fun ShareErrorDialog(message: String?, onDismiss: () -> Unit) {
     if (message == null) return
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.sharing_error_title)) },
         text = { Text(message) },
@@ -241,7 +241,7 @@ fun SharePeopleSection(people: List<ShareMapping.Person>, onRemove: (ShareMappin
         }
     }
     confirm?.let { person ->
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.sharing_remove_person, person.name)) },
             text = { Text(stringResource(R.string.sharing_remove_person_message)) },
@@ -287,7 +287,7 @@ fun StopSharingRow(isCountdown: Boolean, onConfirm: () -> Unit) {
         onClick = { confirm = true },
     )
     if (confirm) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text(stringResource(R.string.sharing_stop_title)) },
             text = { Text(stringResource(if (isCountdown) R.string.sharing_stop_countdown_message else R.string.sharing_stop_alarm_message)) },
@@ -304,7 +304,7 @@ fun StopSharingRow(isCountdown: Boolean, onConfirm: () -> Unit) {
 /** «Salir» de algo recibido: pregunta, y al confirmar se quita de la lista y del share. */
 @Composable
 fun LeaveConfirmDialog(isCountdown: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (isCountdown) R.string.sharing_leave_countdown_title else R.string.sharing_leave_alarm_title)) },
         text = { Text(stringResource(if (isCountdown) R.string.sharing_leave_countdown_message else R.string.sharing_leave_alarm_message)) },
@@ -496,7 +496,7 @@ fun InviteSheet(token: String, onDismiss: () -> Unit, onAccepted: (SharingServic
         }
     }
     if (acceptError != null) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { acceptError = null },
             title = { Text(stringResource(R.string.sharing_accept_error)) },
             text = { Text(acceptError.orEmpty()) },

@@ -1,6 +1,5 @@
-Calarmi llega a Android:
-• Alarmas que suenan aunque el teléfono esté en silencio, a pantalla completa sobre el bloqueo.
-• Repeticiones a tu medida, varios horarios y hasta 5 avisos por alarma.
-• Comparte alarmas y cuentas regresivas con quien quieras, tenga iPhone o Android.
-• Retos para despertar, alarmas del calendario, cuentas regresivas con widgets y un asistente en tu teléfono.
-• Calarmi Plus, opcional: retos Arcade, tus propios tonos, cuentas sin límite e íconos de colores.
+Nuevo diseño, más limpio:
+• Alarmas agrupadas por día en tarjetas, con interruptores y menús renovados.
+• Barra de pestañas flotante y barras de cristal esmerilado.
+• Título grande que se recoge al desplazar, y botones arriba en vez del botón flotante.
+• Nueva tipografía y alertas más claras.

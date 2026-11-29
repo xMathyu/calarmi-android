@@ -30,26 +30,19 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.EventNote
-import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -100,6 +93,25 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.ui.graphics.RectangleShape
+import com.mathyusolutions.calarmi.ui.components.BarIconButton
+import com.mathyusolutions.calarmi.ui.components.LargeTitleTopBar
+import com.mathyusolutions.calarmi.ui.components.GroupedHeader
+import com.mathyusolutions.calarmi.ui.components.GroupedDivider
+import com.mathyusolutions.calarmi.ui.components.groupedShape
+import com.mathyusolutions.calarmi.ui.components.floatingTabBarClearance
+import com.mathyusolutions.calarmi.ui.components.CapsuleButton
+import com.mathyusolutions.calarmi.ui.theme.LocalIos
+import com.mathyusolutions.calarmi.ui.theme.LocalAccent
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 private data class Group(val title: String, val items: List<Pair<Reminder, Long?>>)
 
@@ -123,97 +135,106 @@ fun AlarmsScreen() {
     }
     val scope = rememberCoroutineScope()
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val clearance = floatingTabBarClearance()
+    val barHaze = rememberHazeState()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.tab_alarms), fontWeight = FontWeight.Bold) },
+            LargeTitleTopBar(
+                title = stringResource(R.string.tab_alarms),
+                scrollBehavior = scroll,
+                hazeState = barHaze,
                 actions = {
+                    // Como en iOS: filtrar y «+» juntos en una cápsula de cristal.
                     Box {
-                        IconButton(onClick = { showFilter = true }) {
-                            Icon(Icons.Filled.FilterList, stringResource(R.string.alarms_filter), tint = if (filter.isEmpty()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary)
-                        }
-                        DropdownMenu(expanded = showFilter, onDismissRequest = { showFilter = false }) {
+                        FilterButton(active = filter.isNotEmpty(), onClick = { showFilter = true })
+                        DropdownMenu(
+                            expanded = showFilter,
+                            onDismissRequest = { showFilter = false },
+                            shape = RoundedCornerShape(DS.radiusXl),
+                            containerColor = LocalIos.current.card,
+                        ) {
                             ReminderCategory.displayOrder.forEach { category ->
                                 DropdownMenuItem(
                                     text = { Text(stringResource(category.titleRes)) },
                                     leadingIcon = { Icon(SymbolIcons.of(category.defaultSymbol), null, tint = category.tint) },
-                                    trailingIcon = { Checkbox(checked = category in filter, onCheckedChange = null) },
+                                    trailingIcon = { if (category in filter) Icon(Icons.Filled.Check, null, tint = LocalAccent.current) },
                                     onClick = { filter = if (category in filter) filter - category else filter + category },
                                 )
                             }
                             if (filter.isNotEmpty()) {
-                                HorizontalDivider()
+                                HorizontalDivider(color = LocalIos.current.separator)
                                 DropdownMenuItem(text = { Text(stringResource(R.string.alarms_clear_filters)) }, onClick = { filter = emptySet(); showFilter = false })
                             }
                         }
                     }
+                    BarIconButton(Icons.Filled.Add, stringResource(R.string.alarm_new), onClick = { navigator.newReminder() })
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-                scrollBehavior = scroll,
             )
-        },
-        floatingActionButton = {
-            if (!reminders.isNullOrEmpty()) {
-                FloatingActionButton(onClick = { navigator.newReminder() }, containerColor = MaterialTheme.colorScheme.primary) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.alarm_new))
-                }
-            }
         },
     ) { padding ->
         val list = reminders ?: return@Scaffold
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            PermissionBanner()
+        val top = padding.calculateTopPadding()
+        Column(Modifier.fillMaxSize().hazeSource(barHaze)) {
             // Las que compartió otra persona van aparte, al final («Compartidos conmigo», como en iOS),
             // y el filtro de categorías mira solo las propias.
             val own = list.filter { !it.isReceivedShare }
             val shared = list.filter { it.isReceivedShare }
             val visible = if (filter.isEmpty()) own else own.filter { it.category in filter }
             when {
-                list.isEmpty() -> StarterAlarms(onPick = { navigator.newReminder(it.id) }, onBlank = { navigator.newReminder() })
-                visible.isEmpty() && shared.isEmpty() -> EmptyState(Icons.Filled.SearchOff, stringResource(R.string.alarms_no_results), stringResource(R.string.alarms_no_results_message))
+                list.isEmpty() -> Column(Modifier.padding(top = top)) {
+                    PermissionBanner()
+                    StarterAlarms(onPick = { navigator.newReminder(it.id) }, onBlank = { navigator.newReminder() })
+                }
+                visible.isEmpty() && shared.isEmpty() -> Column(Modifier.padding(top = top)) {
+                    PermissionBanner()
+                    EmptyState(Icons.Filled.SearchOff, stringResource(R.string.alarms_no_results), stringResource(R.string.alarms_no_results_message))
+                }
                 else -> {
                     val groups = remember(visible, now) { group(context, visible, now) }
                     val sharedItems = remember(shared, now) { shared.map { it to it.nextOccurrence(now) }.sortedBy { it.second ?: Long.MAX_VALUE } }
-                    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+                    LazyColumn(contentPadding = PaddingValues(top = top, bottom = clearance)) {
+                        item(key = "permission") { PermissionBanner() }
                         groups.forEach { group ->
                             item(key = "h-" + group.title) {
-                                SectionHeader(group.title, group.items.size)
+                                GroupedHeader(group.title, count = group.items.size, modifier = Modifier.animateItem())
                             }
-                            items(group.items, key = { it.first.id }) { (reminder, next) ->
-                                SwipeToDelete(onDelete = { scope.launch { container.reminders.delete(reminder.id) } }) {
-                                    ReminderRow(
-                                        reminder = reminder,
-                                        next = next,
-                                        now = now,
-                                        style = CategoryStyle.of(context, reminder, customs),
-                                        onClick = { navigator.openReminder(reminder.id) },
-                                        onToggle = { enabled -> scope.launch { container.reminders.setEnabled(reminder.id, enabled) } },
-                                    )
-                                }
+                            itemsIndexed(group.items, key = { _, it -> it.first.id }) { index, (reminder, next) ->
+                                GroupedReminderRow(
+                                    index = index,
+                                    count = group.items.size,
+                                    reminder = reminder,
+                                    next = next,
+                                    now = now,
+                                    style = CategoryStyle.of(context, reminder, customs),
+                                    onClick = { navigator.openReminder(reminder.id) },
+                                    onToggle = { enabled -> scope.launch { container.reminders.setEnabled(reminder.id, enabled) } },
+                                    onDelete = { scope.launch { container.reminders.delete(reminder.id) } },
+                                    modifier = Modifier.animateItem(),
+                                )
                             }
                         }
                         if (sharedItems.isNotEmpty()) {
                             item(key = "h-shared") {
-                                SectionHeader(stringResource(R.string.sharing_shared_with_me), sharedItems.size, Icons.Filled.People)
+                                GroupedHeader(stringResource(R.string.sharing_shared_with_me), count = sharedItems.size, icon = Icons.Filled.People, modifier = Modifier.animateItem())
                             }
                             // Deslizar una recibida es salir de ella (el repositorio avisa al share).
-                            items(sharedItems, key = { "s-" + it.first.id }) { (reminder, next) ->
-                                SwipeToDelete(onDelete = { scope.launch { container.reminders.delete(reminder.id) } }) {
-                                    ReminderRow(
-                                        reminder = reminder,
-                                        next = next,
-                                        now = now,
-                                        style = CategoryStyle.of(context, reminder, customs),
-                                        onClick = { navigator.openReminder(reminder.id) },
-                                        onToggle = {},
-                                    )
-                                }
+                            itemsIndexed(sharedItems, key = { _, it -> "s-" + it.first.id }) { index, (reminder, next) ->
+                                GroupedReminderRow(
+                                    index = index,
+                                    count = sharedItems.size,
+                                    reminder = reminder,
+                                    next = next,
+                                    now = now,
+                                    style = CategoryStyle.of(context, reminder, customs),
+                                    onClick = { navigator.openReminder(reminder.id) },
+                                    onToggle = {},
+                                    onDelete = { scope.launch { container.reminders.delete(reminder.id) } },
+                                    modifier = Modifier.animateItem(),
+                                )
                             }
                         }
                     }
@@ -223,22 +244,54 @@ fun AlarmsScreen() {
     }
 }
 
+/** El ícono de filtrar: lleno (sobre el acento) mientras haya categorías elegidas, como en iOS. */
 @Composable
-private fun SectionHeader(title: String, count: Int, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
-    Row(
-        Modifier.padding(start = DS.xxxl, end = DS.lg, top = DS.lg, bottom = DS.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DS.xs),
+private fun FilterButton(active: Boolean, onClick: () -> Unit) {
+    val accent = LocalAccent.current
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
-        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            count.toString(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 6.dp, vertical = 1.dp),
-        )
+        Box(
+            Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .then(if (active) Modifier.background(accent) else Modifier.border(1.8.dp, accent, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.FilterList, stringResource(R.string.alarms_filter), tint = if (active) Color.White else accent, modifier = Modifier.size(15.dp))
+        }
+    }
+}
+
+/**
+ * Una fila dentro de la tarjeta de su sección (`List` `.insetGrouped` de iOS):
+ * esquinas redondeadas solo arriba la primera y abajo la última, separador fino
+ * alineado con el título, y deslizar a la izquierda para borrar.
+ */
+@Composable
+private fun GroupedReminderRow(
+    index: Int,
+    count: Int,
+    reminder: Reminder,
+    next: Long?,
+    now: Long,
+    style: CategoryStyle,
+    onClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .padding(horizontal = DS.lg)
+            .clip(groupedShape(index, count))
+            .background(LocalIos.current.card),
+    ) {
+        SwipeToDelete(onDelete = onDelete) {
+            ReminderRow(reminder, next, now, style, onClick, onToggle)
+        }
+        if (index < count - 1) GroupedDivider(start = DS.lg + DS.avatarMd + DS.md)
     }
 }
 
@@ -252,12 +305,14 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
     SwipeToDismissBox(
         state = state,
         enableDismissFromStartToEnd = false,
-        modifier = Modifier.padding(horizontal = DS.lg, vertical = 3.dp),
         backgroundContent = {
-            Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(DS.radiusMd)).background(MaterialTheme.colorScheme.error).padding(end = DS.xl),
-                contentAlignment = Alignment.CenterEnd,
-            ) { Icon(Icons.Filled.Delete, stringResource(R.string.action_delete), tint = Color.White) }
+            // Solo mientras se desliza: quieto, el rojo se asomaba por el borde redondeado de la tarjeta.
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error).padding(end = DS.xl),
+                    contentAlignment = Alignment.CenterEnd,
+                ) { Icon(Icons.Filled.Delete, stringResource(R.string.action_delete), tint = Color.White) }
+            }
         },
     ) { content() }
 }
@@ -275,12 +330,12 @@ private fun ReminderRow(
     val expired = next == null
     val soon = next != null && next - now in 0..(24 * 3600 * 1000L)
     Surface(
-        shape = RoundedCornerShape(DS.radiusMd),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RectangleShape,
+        color = LocalIos.current.card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            Modifier.clickable(onClick = onClick).padding(horizontal = DS.md, vertical = DS.md),
+            Modifier.clickable(onClick = onClick).padding(start = DS.lg, end = DS.sm, top = DS.md, bottom = DS.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.weight(1f).alpha(if (reminder.isEnabled && !expired) 1f else 0.45f), verticalAlignment = Alignment.CenterVertically) {
@@ -293,7 +348,7 @@ private fun ReminderRow(
                 )
                 Spacer(Modifier.width(DS.md))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(reminder.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(reminder.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (next != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(DS.xs), verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -315,11 +370,11 @@ private fun ReminderRow(
                 }
             }
             // Una recibida la enciende o la apaga su dueño: aquí el interruptor solo informa.
-            Switch(
+            CupertinoSwitch(
                 checked = reminder.isEnabled && !expired,
                 onCheckedChange = onToggle,
                 enabled = !expired && !reminder.isReceivedShare,
-                colors = SwitchDefaults.colors(checkedTrackColor = style.color, checkedThumbColor = Color.White, checkedBorderColor = style.color),
+                tint = style.color,
             )
         }
     }
@@ -333,14 +388,13 @@ private fun Badges(reminder: Reminder, expired: Boolean, tint: Color) {
         if (expired) add(Triple(Icons.Filled.Warning, stringResource(R.string.alarm_expired), MaterialTheme.colorScheme.onSurfaceVariant))
         if (reminder.recurrence.isRecurring) add(Triple(Icons.Filled.Repeat, reminder.recurrence.summary(context), tint))
         if (reminder.additionalSchedules.isNotEmpty()) add(Triple(Icons.Filled.EventNote, "+${reminder.additionalSchedules.size}", tint))
-        if (reminder.readyChallenge != null) add(Triple(Icons.Filled.Extension, stringResource(reminder.readyChallenge!!.kind.titleRes), tint))
         if (reminder.isReceivedShare) add(Triple(Icons.Filled.People, stringResource(R.string.sharing_badge), MaterialTheme.colorScheme.onSurfaceVariant))
     }
     if (items.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(DS.sm)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(DS.xs + 2.dp), modifier = Modifier.padding(top = 1.dp)) {
         items.forEach { (icon, text, color) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = color, modifier = Modifier.size(12.dp))
+                Icon(icon, null, tint = color, modifier = Modifier.size(11.dp))
                 Spacer(Modifier.width(3.dp))
                 Text(text, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
             }
@@ -401,7 +455,7 @@ fun PermissionBanner() {
     }
     Surface(
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-        shape = RoundedCornerShape(DS.radiusMd),
+        shape = RoundedCornerShape(DS.radiusXl),
         modifier = Modifier.fillMaxWidth().padding(horizontal = DS.lg, vertical = DS.sm).animateContentSize(),
     ) {
         Row(Modifier.padding(DS.md), verticalAlignment = Alignment.CenterVertically) {
@@ -423,14 +477,14 @@ fun PermissionBanner() {
 private fun StarterAlarms(onPick: (AlarmTemplate) -> Unit, onBlank: () -> Unit) {
     val context = LocalContext.current
     LazyColumn(
-        contentPadding = PaddingValues(DS.lg),
+        contentPadding = PaddingValues(start = DS.lg, end = DS.lg, top = DS.lg, bottom = floatingTabBarClearance()),
         verticalArrangement = Arrangement.spacedBy(DS.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.md), modifier = Modifier.padding(vertical = DS.lg)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.md), modifier = Modifier.padding(start = DS.lg, end = DS.lg, bottom = DS.md)) {
                 HeroIcon(Icons.Filled.NotificationsActive, size = DS.avatarXl)
-                Text(stringResource(R.string.starter_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.starter_title), style = MaterialTheme.typography.headlineSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Text(
                     stringResource(R.string.starter_message),
                     style = MaterialTheme.typography.bodyMedium,
@@ -440,35 +494,35 @@ private fun StarterAlarms(onPick: (AlarmTemplate) -> Unit, onBlank: () -> Unit) 
             }
         }
         items(AlarmTemplate.starters, key = { it.id }) { template ->
+            // «De lunes a viernes · 7:00», como la tarjeta de iOS.
+            val detail = stringResource(template.detailRes).let {
+                if (template.showsTime) it + " · " + DateFormat.getTimeFormat(context).format(Date(template.firstDate())) else it
+            }
             Surface(
-                shape = RoundedCornerShape(DS.radiusLg),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth().clickable { onPick(template) },
+                shape = RoundedCornerShape(DS.radiusXl),
+                color = LocalIos.current.card,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(DS.radiusXl)).clickable { onPick(template) },
             ) {
                 Row(Modifier.padding(DS.lg), verticalAlignment = Alignment.CenterVertically) {
                     ReminderIcon(ReminderIconKind.SYMBOL, template.symbol, template.category.tint)
                     Spacer(Modifier.width(DS.md))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(template.labelRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(template.detailRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.xxs)) {
+                        Text(stringResource(template.labelRes), style = MaterialTheme.typography.titleMedium)
+                        Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (template.showsTime) {
-                        Text(
-                            DateFormat.getTimeFormat(context).format(Date(template.firstDate())),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = template.category.tint,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+                    Spacer(Modifier.width(DS.sm))
+                    Icon(Icons.Filled.AddCircle, null, tint = LocalAccent.current, modifier = Modifier.size(28.dp))
                 }
             }
         }
         item {
-            OutlinedButton(onClick = onBlank, modifier = Modifier.fillMaxWidth().padding(top = DS.sm)) {
-                Icon(Icons.Filled.Add, null)
-                Spacer(Modifier.width(DS.sm))
-                Text(stringResource(R.string.starter_blank))
-            }
+            CapsuleButton(
+                text = stringResource(R.string.starter_blank),
+                icon = Icons.Filled.Add,
+                prominent = false,
+                onClick = onBlank,
+                modifier = Modifier.fillMaxWidth().padding(top = DS.md),
+            )
         }
     }
 }

@@ -2,36 +2,26 @@ package com.mathyusolutions.calarmi.ui.components
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.mathyusolutions.calarmi.R
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 /** Una pantalla secundaria que se abre encima (los `sheet`/`NavigationLink` de iOS). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FullScreenSheet(
     title: String,
     onDismiss: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {},
+    actions: @Composable () -> Unit = {},
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -55,32 +45,34 @@ fun FullScreenSheet(
     }
 }
 
-/** Andamio común: barra con «atrás», título y contenido sobre el fondo agrupado. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Andamio común: la barra de iOS (atrás en un círculo de cristal, título
+ * centrado y botones en cápsula) y el contenido sobre el fondo agrupado.
+ * `leading` reemplaza al «atrás» (p. ej. «Cancelar» en un editor).
+ */
 @Composable
 fun ScreenScaffold(
     title: String,
     onBack: (() -> Unit)?,
-    actions: @Composable RowScope.() -> Unit = {},
+    actions: @Composable () -> Unit = {},
     scrollable: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val barHaze = rememberHazeState()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
-                    }
-                },
-                actions = actions,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
+            InlineTopBar(title = title, onBack = onBack, leading = leading, actions = actions, hazeState = if (scrollable) barHaze else null)
         },
     ) { padding ->
-        val base = Modifier.padding(padding).fillMaxSize()
-        Column(if (scrollable) base.verticalScroll(rememberScrollState()) else base, content = content)
+        if (scrollable) {
+            Column(
+                Modifier.fillMaxSize().hazeSource(barHaze).verticalScroll(rememberScrollState()).padding(padding),
+                content = content,
+            )
+        } else {
+            Column(Modifier.padding(padding).fillMaxSize(), content = content)
+        }
     }
 }

@@ -54,6 +54,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 import kotlin.math.abs
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
+import com.mathyusolutions.calarmi.ui.components.Chevron
 
 //
 // La rejilla de un mes: iniciales de los días de la semana y un botón por día
@@ -119,9 +122,7 @@ internal fun MonthSection(
 @Composable
 private fun MonthHeader(month: YearMonth, locale: Locale, onPrevious: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = DS.xs), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onPrevious) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.calendar_previous_month))
-        }
+        MonthArrow(back = true, label = stringResource(R.string.calendar_previous_month), onClick = onPrevious)
         Text(
             monthTitle(month, locale),
             style = MaterialTheme.typography.titleLarge,
@@ -129,9 +130,22 @@ private fun MonthHeader(month: YearMonth, locale: Locale, onPrevious: () -> Unit
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onNext) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.calendar_next_month))
-        }
+        MonthArrow(back = false, label = stringResource(R.string.calendar_next_month), onClick = onNext)
+    }
+}
+
+/** Las flechas del mes: chevrones del color de acento, como los botones de una lista de iOS. */
+@Composable
+private fun MonthArrow(back: Boolean, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Chevron(Modifier.size(width = 9.dp, height = 16.dp), color = MaterialTheme.colorScheme.primary, back = back, strokeWidth = 2.4.dp)
     }
 }
 
@@ -212,7 +226,7 @@ private fun RowScope.DayCell(
         ) {
             Text(
                 day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
                 fontWeight = if (isToday || isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = when {
                     isSelected -> Color.White

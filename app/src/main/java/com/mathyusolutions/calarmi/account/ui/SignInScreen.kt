@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -40,9 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,6 +89,12 @@ import com.mathyusolutions.calarmi.ui.settings.openUrl
 import com.mathyusolutions.calarmi.ui.theme.DS
 import com.mathyusolutions.calarmi.ui.theme.LocalAccent
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.SegmentedControl
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import com.mathyusolutions.calarmi.ui.theme.LocalIos
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 /** Los mensajes de la cuenta: `null` cuando no hay nada que decir (la persona canceló). */
 object AccountTexts {
@@ -235,15 +237,21 @@ fun SignInScreen() {
 
                 if (!showEmail) {
                     Spacer(Modifier.height(DS.md))
-                    OutlinedButton(
-                        onClick = { showEmail = true; googleError = null },
-                        enabled = working == null,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    // Como en iOS: cápsula gris de relleno, sin borde, con el texto principal.
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .clip(CircleShape)
+                            .background(LocalIos.current.fill)
+                            .clickable(enabled = working == null) { showEmail = true; googleError = null }
+                            .alpha(if (working == null) 1f else 0.5f),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Filled.Mail, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Filled.Mail, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(DS.sm))
-                        Text(stringResource(R.string.signin_email), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.signin_email), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 AnimatedVisibility(visible = showEmail, enter = fadeIn() + expandVertically()) {
@@ -271,14 +279,19 @@ fun SignInScreen() {
 
             Spacer(Modifier.height(DS.xl))
             TextButton(onClick = { openUrl(context, "$WEBSITE/" + localizedPath(context, "privacy")) }) {
-                Text(stringResource(R.string.settings_privacy), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.settings_privacy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                )
             }
             Spacer(Modifier.height(DS.lg))
         }
     }
 
     resetSentTo?.let { address ->
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { resetSentTo = null },
             icon = { Icon(Icons.Filled.Mail, null) },
             title = { Text(stringResource(R.string.signin_reset_sent_title)) },
@@ -408,16 +421,12 @@ private fun EmailForm(
     val ready = email.isNotBlank() && password.isNotEmpty() && (mode == EmailMode.SIGN_IN || name.isNotBlank())
     Surface(shape = RoundedCornerShape(DS.radiusLg), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(DS.lg), verticalArrangement = Arrangement.spacedBy(DS.md)) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                EmailMode.entries.forEachIndexed { i, option ->
-                    SegmentedButton(
-                        selected = mode == option,
-                        onClick = { onMode(option) },
-                        enabled = idle,
-                        shape = SegmentedButtonDefaults.itemShape(i, EmailMode.entries.size),
-                    ) { Text(stringResource(option.title), maxLines = 1) }
-                }
-            }
+            SegmentedControl(
+                options = EmailMode.entries.map { stringResource(it.title) },
+                selectedIndex = EmailMode.entries.indexOf(mode),
+                onSelect = { onMode(EmailMode.entries[it]) },
+                enabled = idle,
+            )
             if (mode == EmailMode.CREATE) {
                 OutlinedTextField(
                     value = name,

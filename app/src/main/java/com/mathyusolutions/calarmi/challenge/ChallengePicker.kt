@@ -19,10 +19,6 @@ import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +50,8 @@ import com.mathyusolutions.calarmi.ui.components.SettingRow
 import com.mathyusolutions.calarmi.ui.components.SymbolIcons
 import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
 import com.mathyusolutions.calarmi.ui.theme.DS
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import com.mathyusolutions.calarmi.ui.components.SegmentedControl
 
 /**
  * Elige el reto de una alarma: tipo, dificultad, si se puede posponer y, para
@@ -177,20 +175,18 @@ fun ChallengePickerSheet(
         if (current != null) {
             SectionCard(title = stringResource(R.string.challenges_difficulty)) {
                 val levels = WakeChallenge.Difficulty.entries
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(DS.md)) {
-                    levels.forEachIndexed { i, level ->
-                        SegmentedButton(
-                            selected = current.difficulty == level,
-                            onClick = {
-                                if (current.difficulty != level) {
-                                    haptics.selection()
-                                    onSelect(current.copy(difficulty = level))
-                                }
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(i, levels.size),
-                        ) { Text(stringResource(level.titleRes)) }
-                    }
-                }
+                SegmentedControl(
+                    options = levels.map { stringResource(it.titleRes) },
+                    selectedIndex = levels.indexOf(current.difficulty),
+                    onSelect = { i ->
+                        val level = levels[i]
+                        if (current.difficulty != level) {
+                            haptics.selection()
+                            onSelect(current.copy(difficulty = level))
+                        }
+                    },
+                    modifier = Modifier.padding(DS.md),
+                )
             }
 
             if (current.kind == WakeChallenge.Kind.QR) {
@@ -235,7 +231,7 @@ fun ChallengePickerSheet(
                     divider = false,
                     onClick = { onSelect(current.copy(allowsSnooze = !current.allowsSnooze)) },
                     trailing = {
-                        Switch(
+                        CupertinoSwitch(
                             checked = current.allowsSnooze,
                             onCheckedChange = { onSelect(current.copy(allowsSnooze = it)) },
                         )

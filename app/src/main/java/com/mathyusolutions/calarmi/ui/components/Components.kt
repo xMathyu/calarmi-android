@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,6 +44,7 @@ import com.mathyusolutions.calarmi.model.ReminderIconKind
 import com.mathyusolutions.calarmi.model.isEmojiIcon
 import com.mathyusolutions.calarmi.ui.theme.DS
 import com.mathyusolutions.calarmi.ui.theme.LocalAccent
+import com.mathyusolutions.calarmi.ui.theme.LocalIos
 
 /**
  * El ícono de una alarma, categoría o cuenta regresiva: símbolo sobre su
@@ -91,7 +90,10 @@ fun ReminderIcon(
     }
 }
 
-/** Una sección agrupada al estilo de las listas de iOS: título, tarjeta y pie. */
+/**
+ * Una sección de lista agrupada de iOS 26: encabezado gris en minúsculas
+ * normales, tarjeta muy redondeada (una fila sola queda en cápsula) y pie.
+ */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
@@ -99,18 +101,18 @@ fun SectionCard(
     footer: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = DS.lg, vertical = DS.sm)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = DS.lg, vertical = DS.md)) {
         if (title != null) {
             Text(
-                title.uppercase(),
-                style = MaterialTheme.typography.labelMedium,
+                title,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = DS.lg, bottom = DS.xs + 2.dp),
+                modifier = Modifier.padding(start = DS.lg, end = DS.lg, bottom = DS.sm),
             )
         }
         Surface(
-            shape = RoundedCornerShape(DS.radiusMd),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(DS.radiusGroup),
+            color = LocalIos.current.card,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(content = content)
@@ -120,13 +122,19 @@ fun SectionCard(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = DS.lg, end = DS.lg, top = DS.xs + 2.dp),
+                modifier = Modifier.padding(start = DS.lg, end = DS.lg, top = DS.sm),
             )
         }
     }
 }
 
-/** Fila de una `SectionCard`: ícono opcional, título, valor a la derecha y flecha si navega. */
+/** Ancho que deja el ícono de una [SettingRow] antes del texto (y del separador). */
+val SettingRowTextInset = 56.dp
+
+/**
+ * Fila de una `SectionCard` como un `Label` de iOS en un `Form`: ícono del color
+ * de acento (sin fondo), título, valor gris a la derecha y chevrón si navega.
+ */
 @Composable
 fun SettingRow(
     title: String,
@@ -141,27 +149,31 @@ fun SettingRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (RowScope.() -> Unit)? = null,
 ) {
+    // Con el ícono en rojo es una acción destructiva («Borrar»…): en iOS el texto también va en rojo.
+    val destructive = iconTint == MaterialTheme.colorScheme.error
     Column {
         Row(
             modifier = modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = DS.lg, vertical = DS.sm + 2.dp),
+                .padding(horizontal = DS.lg, vertical = DS.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Box(
-                    Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(iconTint),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
-                Spacer(Modifier.width(DS.md))
+                Box(Modifier.width(SettingRowTextInset - DS.lg), contentAlignment = Alignment.CenterStart) {
+                    Icon(icon, null, tint = if (enabled) iconTint else LocalIos.current.tertiaryLabel, modifier = Modifier.size(24.dp))
+                }
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = when {
+                        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+                        destructive -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                 )
                 if (subtitle != null) {
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -170,27 +182,20 @@ fun SettingRow(
             if (value != null) {
                 Text(
                     value,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    modifier = Modifier.padding(start = DS.sm),
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = DS.sm).widthIn(max = 220.dp),
                 )
             }
             trailing?.invoke(this)
             if (showChevron) {
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                    tint = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.padding(start = DS.xs),
-                )
+                Chevron(Modifier.padding(start = DS.md).size(width = 8.dp, height = 14.dp))
             }
         }
         if (divider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = if (icon != null) 58.dp else DS.lg),
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 0.5.dp,
-            )
+            GroupedDivider(start = if (icon != null) SettingRowTextInset else DS.lg)
         }
     }
 }

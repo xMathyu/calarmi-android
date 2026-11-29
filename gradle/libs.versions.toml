@@ -19,6 +19,8 @@ codeScanner = "16.1.0"
 genaiPrompt = "1.0.0-beta5"
 coil = "3.6.3"
 emojiPicker = "1.7.0"
+# Cristal esmerilado de las barras (desenfoque de lo que pasa por detrás, como iOS).
+haze = "2.1.0"
 workRuntime = "2.12.0"
 # Firebase (lo compartido): BoM + plugin de google-services. Mismo BoM para auth, Firestore y FCM.
 firebaseBom = "35.1.0"
@@ -66,6 +68,8 @@ billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", versi
 play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "codeScanner" }
 mlkit-genai-prompt = { group = "com.google.mlkit", name = "genai-prompt", version.ref = "genaiPrompt" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+haze-blur = { group = "dev.chrisbanes.haze", name = "haze-blur", version.ref = "haze" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

@@ -34,9 +34,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -73,6 +70,9 @@ import com.mathyusolutions.calarmi.ui.components.SettingRow
 import com.mathyusolutions.calarmi.ui.components.SymbolIcons
 import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
 import com.mathyusolutions.calarmi.ui.theme.DS
+import com.mathyusolutions.calarmi.ui.components.SegmentedControl
+import com.mathyusolutions.calarmi.ui.components.CupertinoStepper
+import androidx.compose.foundation.selection.selectable
 
 /** Cada cuánto se repite. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -114,25 +114,45 @@ fun RecurrencePickerSheet(rule: RecurrenceRule, onDismiss: () -> Unit, onChange:
             SectionCard(footer = current.summary(context)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = DS.lg, vertical = DS.sm), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.recurrence_every), modifier = Modifier.weight(1f))
-                    IconButton(onClick = { if (interval > 1) set(withInterval(current, interval - 1)) }) { Text("−", fontSize = 22.sp) }
-                    Text(interval.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { if (interval < 99) set(withInterval(current, interval + 1)) }) { Text("+", fontSize = 22.sp) }
+                    Text(interval.toString(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = DS.md))
+                    CupertinoStepper(
+                        onDecrement = { set(withInterval(current, interval - 1)) },
+                        onIncrement = { set(withInterval(current, interval + 1)) },
+                        canDecrement = interval > 1,
+                        canIncrement = interval < 99,
+                    )
                 }
             }
         }
         val weekly = current as? RecurrenceRule.Weekly
         if (weekly != null) {
             SectionCard(title = stringResource(R.string.recurrence_on_days)) {
-                FlowRow(Modifier.padding(DS.md), horizontalArrangement = Arrangement.spacedBy(DS.sm)) {
+                // Siete cápsulas del mismo ancho: la elegida en el acento, como en iOS.
+                Row(Modifier.fillMaxWidth().padding(DS.md), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val accent = com.mathyusolutions.calarmi.ui.theme.LocalAccent.current
+                    val fill = com.mathyusolutions.calarmi.ui.theme.LocalIos.current.fill
                     weekOrder().forEach { day ->
-                        FilterChip(
-                            selected = day in weekly.weekdays,
-                            onClick = {
-                                val days = if (day in weekly.weekdays) weekly.weekdays - day else weekly.weekdays + day
-                                set(weekly.copy(weekdays = days))
-                            },
-                            label = { Text(stringResource(day.shortRes)) },
-                        )
+                        val on = day in weekly.weekdays
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(if (on) accent else fill)
+                                .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Checkbox) {
+                                    val days = if (on) weekly.weekdays - day else weekly.weekdays + day
+                                    set(weekly.copy(weekdays = days))
+                                }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                stringResource(day.shortRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (on) Color.White else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
@@ -284,25 +304,23 @@ fun IconPickerSheet(
             add(ReminderIconKind.EMOJI to R.string.icon_kind_emoji)
             if (allowsPhoto) add(ReminderIconKind.PHOTO to R.string.icon_kind_photo)
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = DS.lg)) {
-            kinds.forEachIndexed { i, (k, label) ->
-                SegmentedButton(
-                    selected = kind == k,
-                    onClick = {
-                        if (kind == ReminderIconKind.SYMBOL && value != null && !isEmojiIcon(value)) lastSymbol = value!!
-                        if (kind == ReminderIconKind.EMOJI && isEmojiIcon(value)) lastEmoji = value!!
-                        kind = k
-                        when (k) {
-                            ReminderIconKind.SYMBOL -> value = lastSymbol
-                            ReminderIconKind.EMOJI -> value = lastEmoji
-                            ReminderIconKind.PHOTO -> if (photo == null) photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }
-                        publish()
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
-                ) { Text(stringResource(label)) }
-            }
-        }
+        SegmentedControl(
+            options = kinds.map { stringResource(it.second) },
+            selectedIndex = kinds.indexOfFirst { it.first == kind },
+            onSelect = { i ->
+                val k = kinds[i].first
+                if (kind == ReminderIconKind.SYMBOL && value != null && !isEmojiIcon(value)) lastSymbol = value!!
+                if (kind == ReminderIconKind.EMOJI && isEmojiIcon(value)) lastEmoji = value!!
+                kind = k
+                when (k) {
+                    ReminderIconKind.SYMBOL -> value = lastSymbol
+                    ReminderIconKind.EMOJI -> value = lastEmoji
+                    ReminderIconKind.PHOTO -> if (photo == null) photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+                publish()
+            },
+            modifier = Modifier.padding(horizontal = DS.lg),
+        )
         Spacer(Modifier.height(DS.md))
         when (kind) {
             ReminderIconKind.SYMBOL -> {
@@ -374,7 +392,11 @@ fun IconPickerSheet(
     }
 }
 
-/** Campo de texto con el estilo del editor. */
+/**
+ * Campo de texto como los de un `Form` de iOS: sin caja ni línea, con el texto
+ * de ejemplo en gris claro. Con error se marca en rojo, como el título del editor
+ * de iOS.
+ */
 @Composable
 fun EditorTextField(
     value: String,
@@ -387,17 +409,30 @@ fun EditorTextField(
     /** `false`: solo se lee (una alarma que compartió otra persona). Sigue legible, no gris. */
     enabled: Boolean = true,
 ) {
-    OutlinedTextField(
+    val error = MaterialTheme.colorScheme.error
+    val shape = RoundedCornerShape(DS.radiusSm)
+    val placeholderColor = com.mathyusolutions.calarmi.ui.theme.LocalIos.current.tertiaryLabel
+    androidx.compose.foundation.text.BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { Text(placeholder) },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (isError) Modifier.clip(shape).background(error.copy(alpha = 0.12f)).border(1.5.dp, error, shape)
+                else Modifier,
+            )
+            .padding(horizontal = DS.xs, vertical = 6.dp),
         readOnly = !enabled,
-        isError = isError,
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else 3,
-        textStyle = textStyle,
-        shape = RoundedCornerShape(DS.radiusSm),
+        textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(com.mathyusolutions.calarmi.ui.theme.LocalAccent.current),
+        decorationBox = { inner ->
+            Box {
+                if (value.isEmpty()) Text(placeholder, style = textStyle, color = placeholderColor, maxLines = 1)
+                inner()
+            }
+        },
     )
 }
 

@@ -1,6 +1,5 @@
-Calarmi jetzt für Android:
-• Wecker, die auch im Lautlos-Modus klingeln, im Vollbild über dem Sperrbildschirm.
-• Flexible Wiederholungen, mehrere Zeitpläne und bis zu 5 Erinnerungen pro Wecker.
-• Teile Wecker und Countdowns mit allen, ob iPhone oder Android.
-• Aufwach-Challenges, Wecker für Kalendertermine, Countdowns mit Widgets und ein Assistent auf dem Handy.
-• Optional Calarmi Plus: Arcade-Challenges, eigene Töne, unbegrenzte Countdowns und farbige Icons.
+Neues, aufgeräumtes Design:
+• Wecker nach Tag gruppiert in Karten, mit neuen Schaltern und Menüs.
+• Schwebende Tab-Leiste und Leisten aus Milchglas.
+• Große Titel, die beim Scrollen einklappen, mit Tasten oben statt der schwebenden Taste.
+• Neue Schrift und klarere Hinweise.

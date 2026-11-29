@@ -66,6 +66,10 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.graphics.RectangleShape
+import com.mathyusolutions.calarmi.ui.theme.LocalIos
+import com.mathyusolutions.calarmi.ui.components.GroupedHeader
+import com.mathyusolutions.calarmi.ui.components.Chevron
 
 // region Fechas
 
@@ -114,25 +118,7 @@ internal fun SimpleDateFormat.formatDay(day: LocalDate): String = format(Date(da
 /** Encabezado de un día: título y cuántas cosas tiene (igual que en Alarmas). */
 @Composable
 internal fun DayHeader(title: String, count: Int, modifier: Modifier = Modifier) {
-    Row(
-        modifier.padding(start = DS.xxxl, end = DS.lg, top = DS.lg, bottom = DS.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DS.xs),
-    ) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (count > 0) {
-            Text(
-                count.toString(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(horizontal = 6.dp, vertical = 1.dp),
-            )
-        }
-    }
+    GroupedHeader(title, modifier = modifier, count = count.takeIf { it > 0 })
 }
 
 /** Una ocurrencia de alarma propia dentro de un día. Tocarla abre su editor. */
@@ -140,12 +126,12 @@ internal fun DayHeader(title: String, count: Int, modifier: Modifier = Modifier)
 internal fun AlarmDayRow(reminder: Reminder, occurrence: Long, style: CategoryStyle, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Surface(
-        shape = RoundedCornerShape(DS.radiusMd),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RectangleShape,
+        color = LocalIos.current.card,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            Modifier.clickable(onClick = onClick).padding(horizontal = DS.md, vertical = DS.md),
+            Modifier.clickable(onClick = onClick).padding(start = DS.lg, end = DS.lg, top = DS.md, bottom = DS.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Apagada no suena: se ve atenuada, como su punto hueco en la rejilla.
@@ -163,7 +149,6 @@ internal fun AlarmDayRow(reminder: Reminder, occurrence: Long, style: CategorySt
                     Text(
                         reminder.title.ifBlank { style.title },
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -180,7 +165,7 @@ internal fun AlarmDayRow(reminder: Reminder, occurrence: Long, style: CategorySt
                     }
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline)
+            Chevron(Modifier.padding(start = DS.sm).size(width = 8.dp, height = 14.dp))
         }
     }
 }
@@ -202,11 +187,11 @@ internal fun EventRow(
     val calendarColor = parseHex(event.colorHex) ?: MaterialTheme.colorScheme.outline
     val link = event.meetingLink?.takeIf { showJoin }
     Surface(
-        shape = RoundedCornerShape(DS.radiusMd),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RectangleShape,
+        color = LocalIos.current.card,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.clickable(onClick = onClick).padding(DS.md), verticalArrangement = Arrangement.spacedBy(DS.md)) {
+        Column(Modifier.clickable(onClick = onClick).padding(horizontal = DS.lg, vertical = DS.md), verticalArrangement = Arrangement.spacedBy(DS.md)) {
             Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.Top) {
                 // La franja del color del calendario, como en la app de calendario.
                 Box(
@@ -319,11 +304,11 @@ private fun AlarmBadge(leadTimes: List<AlarmLeadTime>, alarmsOn: Boolean) {
 @Composable
 internal fun AccessCard(title: String, message: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(DS.radiusMd),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(DS.radiusXl),
+        color = LocalIos.current.card,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(DS.md), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(DS.lg), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.EventBusy, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(DS.md))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

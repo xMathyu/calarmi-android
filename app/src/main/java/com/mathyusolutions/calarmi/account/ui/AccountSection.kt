@@ -18,7 +18,6 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonRemove
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -61,6 +60,7 @@ import com.mathyusolutions.calarmi.ui.components.SectionCard
 import com.mathyusolutions.calarmi.ui.components.SettingRow
 import com.mathyusolutions.calarmi.ui.theme.DS
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 private enum class AccountWork { SIGN_OUT, DELETE }
 
@@ -124,7 +124,7 @@ fun AccountSection() {
     }
 
     if (confirmSignOut) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmSignOut = false },
             title = { Text(stringResource(R.string.account_sign_out_title)) },
             text = { Text(stringResource(R.string.account_sign_out_message)) },
@@ -144,7 +144,7 @@ fun AccountSection() {
     }
 
     if (confirmDelete) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             icon = { Icon(Icons.Filled.PersonRemove, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.account_delete_title)) },
@@ -174,7 +174,7 @@ fun AccountSection() {
     working?.let { WorkingDialog(stringResource(if (it == AccountWork.DELETE) R.string.account_deleting else R.string.account_signing_out)) }
 
     deleteError?.let { message ->
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { deleteError = null },
             title = { Text(stringResource(R.string.account_delete_error_title)) },
             text = { Text(message) },
@@ -204,7 +204,7 @@ private fun EditNameDialog(current: String, onDismiss: () -> Unit, onSave: (Stri
     val trimmed = text.trim()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         icon = { HeroIcon(Icons.Filled.Person, size = DS.avatarLg) },
         title = { Text(stringResource(R.string.account_name_title), textAlign = TextAlign.Center) },

@@ -116,6 +116,8 @@ dependencies {
     implementation(libs.play.services.code.scanner)
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.coil.compose)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
 
     // Lo compartido (alarmas, cuentas regresivas, personas de confianza): contrato en
     // calarmi-firebase/DESIGN.md. Solo se usa tras el primer desbloqueo y cuando la persona comparte.

@@ -52,13 +52,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -98,6 +93,14 @@ import com.mathyusolutions.calarmi.ui.components.SymbolIcons
 import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
 import com.mathyusolutions.calarmi.ui.theme.DS
 import com.mathyusolutions.calarmi.ui.theme.parseHex
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import androidx.compose.foundation.layout.WindowInsets
+import com.mathyusolutions.calarmi.ui.components.LargeTitleTopBar
+import com.mathyusolutions.calarmi.ui.components.floatingTabBarClearance
+import com.mathyusolutions.calarmi.ui.components.SegmentedControl
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import androidx.compose.foundation.layout.fillMaxSize
 
 const val WEBSITE = "https://calarmi.mathyusolutions.com"
 
@@ -123,24 +126,22 @@ fun SettingsScreen() {
     fun update(transform: (Settings) -> Settings) = container.settings.update(transform)
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    val clearance = floatingTabBarClearance()
+    val barHaze = rememberHazeState()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.tab_settings), fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
-                scrollBehavior = scroll,
-            )
-        },
+        contentWindowInsets = WindowInsets(0),
+        topBar = { LargeTitleTopBar(title = stringResource(R.string.tab_settings), scrollBehavior = scroll, hazeState = barHaze) },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().hazeSource(barHaze).verticalScroll(rememberScrollState()).padding(top = padding.calculateTopPadding())) {
             SectionCard(footer = stringResource(R.string.settings_alarms_enabled_footer)) {
                 SettingRow(
                     title = stringResource(R.string.settings_alarms_enabled),
                     icon = Icons.Filled.Notifications,
                     divider = false,
-                    trailing = { Switch(settings.alarmsEnabled, { v -> update { it.copy(alarmsEnabled = v) } }) },
+                    trailing = { CupertinoSwitch(settings.alarmsEnabled, { v -> update { it.copy(alarmsEnabled = v) } }) },
                 )
             }
 
@@ -160,15 +161,12 @@ fun SettingsScreen() {
 
             // Apariencia
             SectionCard(title = stringResource(R.string.settings_appearance), footer = stringResource(R.string.settings_appearance_footer)) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(DS.md)) {
-                    AppearanceMode.entries.forEachIndexed { i, mode ->
-                        SegmentedButton(
-                            selected = settings.appearance == mode,
-                            onClick = { update { it.copy(appearance = mode) } },
-                            shape = SegmentedButtonDefaults.itemShape(i, AppearanceMode.entries.size),
-                        ) { Text(stringResource(mode.titleRes)) }
-                    }
-                }
+                SegmentedControl(
+                    options = AppearanceMode.entries.map { stringResource(it.titleRes) },
+                    selectedIndex = AppearanceMode.entries.indexOf(settings.appearance),
+                    onSelect = { i -> update { it.copy(appearance = AppearanceMode.entries[i]) } },
+                    modifier = Modifier.padding(DS.md),
+                )
             }
             SectionCard(title = stringResource(R.string.settings_accent)) {
                 FlowRow(Modifier.padding(DS.md), horizontalArrangement = Arrangement.spacedBy(DS.md), verticalArrangement = Arrangement.spacedBy(DS.md)) {
@@ -221,7 +219,7 @@ fun SettingsScreen() {
                     title = stringResource(R.string.settings_vibrate),
                     icon = Icons.Filled.Vibration,
                     divider = false,
-                    trailing = { Switch(settings.vibrate, { v -> update { it.copy(vibrate = v) } }) },
+                    trailing = { CupertinoSwitch(settings.vibrate, { v -> update { it.copy(vibrate = v) } }) },
                 )
             }
             SectionCard(footer = stringResource(R.string.settings_default_lead_footer)) {
@@ -259,7 +257,7 @@ fun SettingsScreen() {
                     icon = Icons.Filled.CalendarMonth,
                     divider = settings.calendarAlarmsEnabled,
                     trailing = {
-                        Switch(settings.calendarAlarmsEnabled && hasCalendar, { v ->
+                        CupertinoSwitch(settings.calendarAlarmsEnabled && hasCalendar, { v ->
                             if (v && !hasCalendar) calendarPermission.launch(Manifest.permission.READ_CALENDAR)
                             else update { it.copy(calendarAlarmsEnabled = v) }
                         })
@@ -270,13 +268,13 @@ fun SettingsScreen() {
                     SettingRow(
                         title = stringResource(R.string.settings_only_attending),
                         icon = Icons.Filled.HowToReg,
-                        trailing = { Switch(settings.onlyAttendingEvents, { v -> update { it.copy(onlyAttendingEvents = v) } }) },
+                        trailing = { CupertinoSwitch(settings.onlyAttendingEvents, { v -> update { it.copy(onlyAttendingEvents = v) } }) },
                     )
                     SettingRow(
                         title = stringResource(R.string.settings_meeting_links),
                         icon = Icons.Filled.Videocam,
                         divider = false,
-                        trailing = { Switch(settings.meetingLinksEnabled, { v -> update { it.copy(meetingLinksEnabled = v) } }) },
+                        trailing = { CupertinoSwitch(settings.meetingLinksEnabled, { v -> update { it.copy(meetingLinksEnabled = v) } }) },
                     )
                 }
             }
@@ -318,10 +316,10 @@ fun SettingsScreen() {
             if (BuildConfig.DEBUG) {
                 SectionCard(title = "Debug") {
                     var forced by remember { mutableStateOf(container.plus.debugForcePlus) }
-                    SettingRow(title = "Simular Plus", divider = false, trailing = { Switch(forced, { forced = it; container.plus.debugForcePlus = it }) })
+                    SettingRow(title = "Simular Plus", divider = false, trailing = { CupertinoSwitch(forced, { forced = it; container.plus.debugForcePlus = it }) })
                 }
             }
-            Spacer(Modifier.height(DS.xxxl))
+            Spacer(Modifier.height(clearance))
         }
     }
 

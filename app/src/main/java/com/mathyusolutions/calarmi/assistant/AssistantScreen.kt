@@ -65,8 +65,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,6 +109,9 @@ import com.mathyusolutions.calarmi.ui.components.ReminderIcon
 import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
 import com.mathyusolutions.calarmi.ui.theme.DS
 import com.mathyusolutions.calarmi.ui.theme.LocalAccent
+import com.mathyusolutions.calarmi.ui.components.InlineTopBar
+import com.mathyusolutions.calarmi.ui.components.BarIconButton
+import com.mathyusolutions.calarmi.ui.theme.LocalIos
 
 /**
  * Pestaña «Asistente» («Díselo y listo»): crear, buscar, apagar y borrar
@@ -173,16 +174,14 @@ fun AssistantScreen() {
         contentWindowInsets = WindowInsets(0),
         modifier = Modifier.onGloballyPositioned { gapBelow = (rootView.height - it.boundsInRoot().bottom).toInt().coerceAtLeast(0) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.tab_assistant), fontWeight = FontWeight.Bold) },
+            InlineTopBar(
+                title = stringResource(R.string.tab_assistant),
+                onBack = null,
                 actions = {
                     if (messages.isNotEmpty()) {
-                        IconButton(onClick = { vm.reset() }) {
-                            Icon(Icons.Filled.RestartAlt, stringResource(R.string.assistant_new_chat))
-                        }
+                        BarIconButton(Icons.Filled.RestartAlt, stringResource(R.string.assistant_new_chat), onClick = { vm.reset() })
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
@@ -492,8 +491,9 @@ private fun InputBar(
     onMic: () -> Unit,
 ) {
     val accent = LocalAccent.current
-    Column {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
+    // Como la barra de iOS: fondo del sistema y el campo en una píldora gris.
+    Column(Modifier.background(LocalIos.current.card)) {
+        HorizontalDivider(color = LocalIos.current.separator, thickness = 0.5.dp)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = DS.md, vertical = DS.sm),
             verticalAlignment = Alignment.Bottom,
@@ -509,8 +509,10 @@ private fun InputBar(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedContainerColor = LocalIos.current.fill,
+                    unfocusedContainerColor = LocalIos.current.fill,
+                    disabledContainerColor = LocalIos.current.fill,
+                    cursorColor = accent,
                 ),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { if (!busy) onSend() }),

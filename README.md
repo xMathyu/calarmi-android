@@ -57,6 +57,21 @@ No hay textos escritos a mano en el código. Cada módulo tiene su tabla en `too
 El ícono se genera desde el diseño de iOS con `python3 tools/icon/gen_icons.py` (vectores
 adaptativos, variantes de color de Plus y monocromo para los íconos temáticos).
 
+## Diseño (igual que en iPhone)
+
+La UI imita la de iOS 26 en vez de Material: listas agrupadas en tarjetas, título grande que se
+recoge, botones de cristal arriba, barra de pestañas flotante, interruptores, controles
+segmentados, stepper y alertas de iOS. Esas piezas están en `ui/components/Cupertino.kt`; el tema
+(`ui/theme/Theme.kt`) pone los colores de sistema de iOS (`LocalIos`), los tamaños de texto de
+Dynamic Type y el resaltado gris al tocar en lugar de la onda de Material.
+
+- **Fuente**: Inter (`res/font/inter.ttf`, variable, licencia OFL en
+  `assets/licenses/Inter-OFL.txt`), la libre más parecida a SF Pro, que Apple no permite usar
+  fuera de sus plataformas. Cada estilo fija el tamaño óptico (`opsz`) y el espaciado de Inter.
+- **Cristal esmerilado**: [Haze](https://github.com/chrisbanes/haze) (`haze` + `haze-blur`).
+  La barra de pestañas y las barras superiores desenfocan lo que pasa por debajo
+  (`Modifier.glass`); en Android 11 y anteriores queda un relleno translúcido.
+
 ## Cómo suena una alarma
 
 `alarm/AlarmPlanner` calcula, desde los datos, el **próximo** disparo (alarmas × horarios ×

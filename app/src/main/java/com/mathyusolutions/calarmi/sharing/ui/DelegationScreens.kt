@@ -20,13 +20,11 @@ import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +47,7 @@ import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.domain.nextOccurrence
 import com.mathyusolutions.calarmi.ui.components.EmptyState
 import com.mathyusolutions.calarmi.ui.components.ReminderIcon
+import com.mathyusolutions.calarmi.ui.components.BarIconButton
 import com.mathyusolutions.calarmi.ui.components.ScreenScaffold
 import com.mathyusolutions.calarmi.ui.components.SectionCard
 import com.mathyusolutions.calarmi.ui.components.SettingRow
@@ -61,6 +60,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 /**
  * «Personas de confianza» (lado de quien delega): encenderlo, invitar y ver o
@@ -101,7 +102,7 @@ fun TrustedPeopleScreen(onBack: () -> Unit) {
                 divider = false,
                 trailing = {
                     if (working && !enabled) RowProgress()
-                    else Switch(
+                    else CupertinoSwitch(
                         checked = enabled,
                         enabled = !working,
                         onCheckedChange = { on -> if (on) run { delegation.enable() } else confirmDisable = true },
@@ -148,7 +149,7 @@ fun TrustedPeopleScreen(onBack: () -> Unit) {
     }
 
     if (confirmDisable) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmDisable = false },
             title = { Text(stringResource(R.string.sharing_disable_title)) },
             text = { Text(stringResource(R.string.sharing_disable_message)) },
@@ -161,7 +162,7 @@ fun TrustedPeopleScreen(onBack: () -> Unit) {
         )
     }
     confirmRevoke?.let { person ->
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmRevoke = null },
             title = { Text(stringResource(R.string.sharing_revoke_title, person.name)) },
             confirmButton = {
@@ -227,9 +228,7 @@ fun PrincipalAlarmsScreen(principal: String, name: String, onBack: () -> Unit) {
         onBack = onBack,
         actions = {
             if (!gone) {
-                IconButton(onClick = { navigator.newDelegatedReminder(principal, name) }) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.sharing_new_alarm_for, name))
-                }
+                BarIconButton(Icons.Filled.Add, stringResource(R.string.sharing_new_alarm_for, name), onClick = { navigator.newDelegatedReminder(principal, name) })
             }
         },
     ) {
@@ -264,7 +263,7 @@ fun PrincipalAlarmsScreen(principal: String, name: String, onBack: () -> Unit) {
     }
 
     if (confirmLeave) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmLeave = false },
             title = { Text(stringResource(R.string.sharing_leave_list_title, name)) },
             text = { Text(stringResource(R.string.sharing_leave_list_message)) },

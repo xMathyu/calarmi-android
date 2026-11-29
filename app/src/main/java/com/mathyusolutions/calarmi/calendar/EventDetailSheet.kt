@@ -22,13 +22,11 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mathyusolutions.calarmi.CalarmiApp
 import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.model.AlarmLeadTime
+import com.mathyusolutions.calarmi.ui.components.BarTextButton
 import com.mathyusolutions.calarmi.ui.components.FullScreenSheet
 import com.mathyusolutions.calarmi.ui.components.SectionCard
 import com.mathyusolutions.calarmi.ui.components.SettingRow
@@ -58,6 +57,8 @@ import com.mathyusolutions.calarmi.ui.theme.parseHex
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 /**
  * La pantalla de un evento del calendario: cuándo es, de qué calendario, quién
@@ -91,11 +92,11 @@ internal fun EventDetailSheet(event: CalendarEvent, onDismiss: () -> Unit) {
         title = stringResource(R.string.calendar_event),
         onDismiss = onDismiss,
         actions = {
-            TextButton(onClick = {
+            BarTextButton(stringResource(R.string.action_save), bold = true, onClick = {
                 container.calendar.setPrefs(event, EventAlerts.toSave(leadTimes, enabled))
                 reschedule()
                 onDismiss()
-            }) { Text(stringResource(R.string.action_save), fontWeight = FontWeight.SemiBold) }
+            })
         },
     ) {
         Text(
@@ -166,7 +167,7 @@ internal fun EventDetailSheet(event: CalendarEvent, onDismiss: () -> Unit) {
                 icon = Icons.Filled.NotificationsActive,
                 divider = false,
                 onClick = { enabled = !enabled },
-                trailing = { Switch(checked = enabled, onCheckedChange = { enabled = it }) },
+                trailing = { CupertinoSwitch(checked = enabled, onCheckedChange = { enabled = it }) },
             )
         }
 
@@ -313,7 +314,7 @@ private fun LeadRow(lead: AlarmLeadTime, fireText: String, active: Boolean, onRe
 /** «Cuándo sonar»: las anticipaciones que todavía no tiene el evento. */
 @Composable
 private fun LeadTimePickerDialog(excluded: Set<AlarmLeadTime>, onPick: (AlarmLeadTime) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.calendar_when_to_ring)) },
         text = {

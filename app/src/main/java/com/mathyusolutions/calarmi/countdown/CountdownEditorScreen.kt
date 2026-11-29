@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,11 +33,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -85,6 +82,10 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import com.mathyusolutions.calarmi.ui.components.InlineTopBar
+import com.mathyusolutions.calarmi.ui.components.BarTextButton
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 /** Lo que se edita, aparte del modelo: cancelar no toca la base. */
 private data class Draft(
@@ -275,17 +276,19 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (isNew) R.string.countdowns_new_event else R.string.countdowns_edit_event)) },
-                navigationIcon = {
-                    IconButton(onClick = ::requestClose) { Icon(Icons.Filled.Close, stringResource(R.string.action_cancel)) }
-                },
+            // «Cancelar» / título / «Crear», cada uno en su cápsula, como la hoja de iOS.
+            InlineTopBar(
+                title = stringResource(if (isNew) R.string.countdowns_new_event else R.string.countdowns_edit_event),
+                onBack = null,
+                leading = { BarTextButton(stringResource(R.string.action_cancel), onClick = ::requestClose) },
                 actions = {
-                    TextButton(onClick = ::save, enabled = d.trimmedTitle.isNotEmpty()) {
-                        Text(stringResource(if (isNew) R.string.countdowns_create else R.string.action_save), fontWeight = FontWeight.Bold)
-                    }
+                    BarTextButton(
+                        stringResource(if (isNew) R.string.countdowns_create else R.string.action_save),
+                        onClick = ::save,
+                        enabled = d.trimmedTitle.isNotEmpty(),
+                        bold = true,
+                    )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
@@ -334,7 +337,7 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
                     icon = Icons.Filled.Schedule,
                     iconTint = color,
                     onClick = { update { it.copy(includesTime = !it.includesTime) } },
-                    trailing = { Switch(checked = d.includesTime, onCheckedChange = { v -> update { it.copy(includesTime = v) } }) },
+                    trailing = { CupertinoSwitch(checked = d.includesTime, onCheckedChange = { v -> update { it.copy(includesTime = v) } }) },
                 )
                 if (d.includesTime) {
                     SettingRow(
@@ -349,7 +352,7 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
                     iconTint = color,
                     divider = false,
                     onClick = { update { it.copy(repeatsYearly = !it.repeatsYearly) } },
-                    trailing = { Switch(checked = d.repeatsYearly, onCheckedChange = { v -> update { it.copy(repeatsYearly = v) } }) },
+                    trailing = { CupertinoSwitch(checked = d.repeatsYearly, onCheckedChange = { v -> update { it.copy(repeatsYearly = v) } }) },
                 )
             }
 
@@ -430,7 +433,7 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
     }
 
     if (confirmDelete) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.countdowns_delete_confirm)) },
             text = { Text(d.trimmedTitle) },
@@ -451,7 +454,7 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
     }
 
     if (confirmDiscard) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmDiscard = false },
             title = { Text(stringResource(R.string.countdowns_discard_title)) },
             confirmButton = {
@@ -499,7 +502,7 @@ private fun CustomColorDialog(initial: Color, onDismiss: () -> Unit, onPick: (Co
     var saturation by remember { mutableFloatStateOf(start[1]) }
     var brightness by remember { mutableFloatStateOf(start[2]) }
     val color = Color.hsv(hue, saturation, brightness)
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.countdowns_custom_color)) },
         text = {
@@ -553,7 +556,7 @@ private fun TimeDialog(current: Long, onDismiss: () -> Unit, onPick: (Long) -> U
     val zone = ZoneId.systemDefault()
     val zoned = Instant.ofEpochMilli(current).atZone(zone)
     val state = rememberTimePickerState(zoned.hour, zoned.minute, android.text.format.DateFormat.is24HourFormat(context))
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {

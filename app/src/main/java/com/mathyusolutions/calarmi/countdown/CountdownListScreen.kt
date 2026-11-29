@@ -20,9 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
@@ -61,6 +59,14 @@ import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
 import com.mathyusolutions.calarmi.ui.theme.DS
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.WindowInsets
+import com.mathyusolutions.calarmi.ui.components.LargeTitleTopBar
+import com.mathyusolutions.calarmi.ui.components.BarIconButton
+import com.mathyusolutions.calarmi.ui.components.CapsuleButton
+import com.mathyusolutions.calarmi.ui.components.GroupedHeader
+import com.mathyusolutions.calarmi.ui.components.floatingTabBarClearance
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 /**
  * La pestaña «Cuenta regresiva»: una tarjeta por evento, lo más próximo
@@ -106,56 +112,42 @@ fun CountdownListScreen() {
     }
 
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val clearance = floatingTabBarClearance()
+    val barHaze = rememberHazeState()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.tab_countdowns), fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
+            LargeTitleTopBar(
+                title = stringResource(R.string.tab_countdowns),
                 scrollBehavior = scroll,
+                hazeState = barHaze,
+                actions = { BarIconButton(Icons.Filled.Add, stringResource(R.string.countdowns_new), onClick = ::startNew) },
             )
-        },
-        floatingActionButton = {
-            if (!events.isNullOrEmpty()) {
-                FloatingActionButton(onClick = ::startNew, containerColor = MaterialTheme.colorScheme.primary) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.countdowns_new))
-                }
-            }
         },
     ) { padding ->
         val list = events ?: return@Scaffold
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        val top = padding.calculateTopPadding()
+        Box(Modifier.fillMaxSize().hazeSource(barHaze)) {
             if (list.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.HourglassBottom,
                     title = stringResource(R.string.countdowns_empty_title),
                     message = stringResource(R.string.countdowns_empty_message),
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center).padding(top = top),
                 ) {
-                    Button(onClick = ::startNew) {
-                        Icon(Icons.Filled.Add, null)
-                        Spacer(Modifier.width(DS.sm))
-                        Text(stringResource(R.string.countdowns_new))
-                    }
+                    CapsuleButton(stringResource(R.string.countdowns_new), onClick = ::startNew, icon = Icons.Filled.Add)
                 }
             } else {
                 val groups = remember(list, now) { CountdownOrder.groups(list, now) }
-                LazyColumn(contentPadding = PaddingValues(top = DS.xs, bottom = 96.dp)) {
+                LazyColumn(contentPadding = PaddingValues(top = top + DS.xs, bottom = clearance)) {
                     items(groups.upcoming, key = { it.id }) { event ->
                         CountdownRow(event, now, onOpen = { navigator.openCountdown(event.id) }, onEdit = { navigator.editCountdown(event.id) }, onDelete = { delete(event) })
                     }
                     if (groups.past.isNotEmpty()) {
                         item(key = "past-header") {
-                            Text(
-                                stringResource(R.string.countdowns_past).uppercase(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = DS.xxxl, end = DS.lg, top = DS.xl, bottom = DS.xs),
-                            )
+                            GroupedHeader(stringResource(R.string.countdowns_past))
                         }
                         items(groups.past, key = { it.id }) { event ->
                             CountdownRow(event, now, onOpen = { navigator.openCountdown(event.id) }, onEdit = { navigator.editCountdown(event.id) }, onDelete = { delete(event) })
@@ -182,10 +174,13 @@ private fun CountdownRow(event: CountdownEvent, now: Long, onOpen: () -> Unit, o
         enableDismissFromStartToEnd = false,
         modifier = Modifier.padding(horizontal = DS.lg, vertical = DS.xs),
         backgroundContent = {
-            Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(DS.radiusXl)).background(MaterialTheme.colorScheme.error).padding(end = DS.xl),
-                contentAlignment = Alignment.CenterEnd,
-            ) { Icon(Icons.Filled.Delete, stringResource(R.string.action_delete), tint = Color.White) }
+            // Solo mientras se desliza: quieto, el rojo se asomaba por las esquinas de la tarjeta.
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    Modifier.fillMaxSize().clip(RoundedCornerShape(DS.radiusXl)).background(MaterialTheme.colorScheme.error).padding(end = DS.xl),
+                    contentAlignment = Alignment.CenterEnd,
+                ) { Icon(Icons.Filled.Delete, stringResource(R.string.action_delete), tint = Color.White) }
+            }
         },
     ) {
         Box(Modifier.fillMaxWidth()) {

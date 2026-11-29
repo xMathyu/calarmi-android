@@ -25,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -76,6 +75,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.mathyusolutions.calarmi.ui.components.Chevron
+import com.mathyusolutions.calarmi.ui.components.BarTextButton
 
 /** Lo que llega de la base: `event` nulo = ya no existe (se borró). */
 private class Loaded(val event: CountdownEvent?)
@@ -219,20 +226,32 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
 
         // La barra va encima del fondo, en blanco, como en iOS.
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = DS.xs, vertical = DS.xs),
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = DS.lg, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = ::leave,
-                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.22f), contentColor = Color.White),
-            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
+            // Botones de cristal oscuro sobre el color de la tarjeta, como los de iOS 26.
+            val back = stringResource(R.string.action_back)
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.22f))
+                    .clickable(onClickLabel = back, onClick = ::leave)
+                    .semantics { contentDescription = back },
+                contentAlignment = Alignment.Center,
+            ) {
+                Chevron(Modifier.size(width = 10.dp, height = 18.dp).offset(x = (-1).dp), color = Color.White, back = true, strokeWidth = 2.6.dp)
+            }
             Spacer(Modifier.weight(1f))
             // Una recibida es de quien la compartió: aquí solo se mira.
             if (!event.isReceivedShare) {
-                TextButton(
+                BarTextButton(
+                    stringResource(R.string.countdowns_edit),
                     onClick = { navigator.editCountdown(event.id) },
+                    bold = true,
+                    color = Color.White,
                     modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.22f)),
-                ) { Text(stringResource(R.string.countdowns_edit), color = Color.White, fontWeight = FontWeight.SemiBold) }
+                )
             }
         }
     }
@@ -248,7 +267,7 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
             }
         }
     } else if (confirmDelete) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.countdowns_delete_confirm)) },
             text = { Text(event.title) },

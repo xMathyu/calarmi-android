@@ -30,16 +30,13 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -84,6 +81,17 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.WeekFields
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.mathyusolutions.calarmi.ui.components.LargeTitleTopBar
+import com.mathyusolutions.calarmi.ui.components.BarTextButton
+import com.mathyusolutions.calarmi.ui.components.BarIconButton
+import com.mathyusolutions.calarmi.ui.components.GroupedItem
+import com.mathyusolutions.calarmi.ui.components.floatingTabBarClearance
+import com.mathyusolutions.calarmi.ui.components.CapsuleButton
+import com.mathyusolutions.calarmi.ui.theme.LocalIos
+import androidx.compose.material.icons.filled.EditCalendar
 
 //
 // La pestaña Calendario: por defecto la vista de mes (alarmas propias y eventos
@@ -171,49 +179,45 @@ fun CalendarScreen() {
 
     val isShowingToday = selectedDay == today && month == YearMonth.from(today)
     val topScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val clearance = floatingTabBarClearance()
 
     Scaffold(
         modifier = Modifier.nestedScroll(topScroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.tab_calendar), fontWeight = FontWeight.Bold) },
-                actions = {
+            // Como la barra de iOS: «Hoy» a la izquierda; lista/mes y «+» a la derecha.
+            LargeTitleTopBar(
+                title = stringResource(R.string.tab_calendar),
+                scrollBehavior = topScroll,
+                leading = {
                     if (!inAgenda && !isShowingToday) {
-                        TextButton(onClick = {
+                        BarTextButton(stringResource(R.string.group_today), onClick = {
                             month = YearMonth.from(today)
                             selectedDay = today
-                        }) { Text(stringResource(R.string.group_today)) }
+                        })
                     }
+                },
+                actions = {
                     if (inAgenda) {
-                        IconButton(onClick = ::refresh, enabled = !refreshing) {
-                            Icon(Icons.Filled.Refresh, stringResource(R.string.calendar_refresh))
-                        }
+                        BarIconButton(Icons.Filled.Refresh, stringResource(R.string.calendar_refresh), onClick = ::refresh, enabled = !refreshing)
                     }
                     // Sin alarmas del calendario no hay eventos que listar: solo vista de mes.
                     if (settings.calendarAlarmsEnabled) {
-                        IconButton(onClick = {
-                            agenda = !inAgenda
-                            ui.agenda = agenda
-                        }) {
-                            if (inAgenda) Icon(Icons.Filled.CalendarMonth, stringResource(R.string.calendar_month_view))
-                            else Icon(Icons.AutoMirrored.Filled.ViewList, stringResource(R.string.calendar_event_list))
-                        }
+                        BarIconButton(
+                            if (inAgenda) Icons.Filled.CalendarMonth else Icons.AutoMirrored.Filled.ViewList,
+                            stringResource(if (inAgenda) R.string.calendar_month_view else R.string.calendar_event_list),
+                            onClick = {
+                                agenda = !inAgenda
+                                ui.agenda = agenda
+                            },
+                        )
+                    }
+                    if (!inAgenda) {
+                        BarIconButton(Icons.Filled.Add, stringResource(R.string.alarm_new), onClick = { navigator.newReminder(initialDate = newAlarmDate(selectedDay, today)) })
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-                scrollBehavior = topScroll,
             )
-        },
-        floatingActionButton = {
-            if (!inAgenda) {
-                FloatingActionButton(onClick = { navigator.newReminder(initialDate = newAlarmDate(selectedDay, today)) }, containerColor = MaterialTheme.colorScheme.primary) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.alarm_new))
-                }
-            }
         },
     ) { padding ->
         PullToRefreshBox(
@@ -230,10 +234,11 @@ fun CalendarScreen() {
                     today = today,
                     onRefresh = ::refresh,
                     onOpen = { openEvent = it },
+                    bottomPadding = clearance,
                 )
             } else {
                 val dayItems = itemsByDay[selectedDay].orEmpty()
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = clearance)) {
                     item(key = "month") {
                         MonthSection(
                             grid = grid,
@@ -278,21 +283,22 @@ private fun LazyListScope.dayRows(
     customs: List<CustomCategory>,
     onOpenEvent: (CalendarEvent) -> Unit,
 ) {
-    items(dayItems, key = { it.key }) { item ->
-        val rowModifier = Modifier.padding(horizontal = DS.lg, vertical = 3.dp)
-        when (item) {
-            is CalendarItem.Alarm -> {
-                val context = LocalContext.current
-                val navigator = LocalAppNavigator.current
-                AlarmDayRow(
-                    reminder = item.reminder,
-                    occurrence = item.occurrence,
-                    style = CategoryStyle.of(context, item.reminder, customs),
-                    onClick = { navigator.openReminder(item.reminder.id) },
-                    modifier = rowModifier,
-                )
+    itemsIndexed(dayItems, key = { _, it -> it.key }) { index, item ->
+        // Las cosas del día, juntas en una tarjeta como la sección de iOS.
+        GroupedItem(index, dayItems.size, dividerStart = DS.lg + DS.avatarSm + 4.dp + DS.md) {
+            when (item) {
+                is CalendarItem.Alarm -> {
+                    val context = LocalContext.current
+                    val navigator = LocalAppNavigator.current
+                    AlarmDayRow(
+                        reminder = item.reminder,
+                        occurrence = item.occurrence,
+                        style = CategoryStyle.of(context, item.reminder, customs),
+                        onClick = { navigator.openReminder(item.reminder.id) },
+                    )
+                }
+                is CalendarItem.Event -> EventItemRow(item.event, settings, eventPrefs, Modifier) { onOpenEvent(item.event) }
             }
-            is CalendarItem.Event -> EventItemRow(item.event, settings, eventPrefs, rowModifier) { onOpenEvent(item.event) }
         }
     }
 }
@@ -352,16 +358,16 @@ private fun MonthAccessCard(access: CalendarAccess, settings: Settings, onEnable
 @Composable
 private fun EmptyDay(canAdd: Boolean, onAdd: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(DS.radiusMd),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = DS.lg, vertical = 3.dp),
+        shape = RoundedCornerShape(DS.radiusGroup),
+        color = LocalIos.current.card,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = DS.lg),
     ) {
         Column(
             Modifier.padding(vertical = DS.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DS.sm),
         ) {
-            Icon(Icons.Filled.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.EditCalendar, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
             Text(
                 stringResource(R.string.calendar_nothing_this_day),
                 style = MaterialTheme.typography.bodyMedium,
@@ -369,9 +375,7 @@ private fun EmptyDay(canAdd: Boolean, onAdd: () -> Unit) {
             )
             // Un día pasado no admite alarma nueva.
             if (canAdd) {
-                FilledTonalButton(onClick = onAdd) {
-                    Text(stringResource(R.string.alarm_new), fontWeight = FontWeight.SemiBold)
-                }
+                CapsuleButton(stringResource(R.string.alarm_new), onClick = onAdd, prominent = false, small = true)
             }
         }
     }
@@ -387,6 +391,7 @@ private fun AgendaContent(
     today: LocalDate,
     onRefresh: () -> Unit,
     onOpen: (CalendarEvent) -> Unit,
+    bottomPadding: androidx.compose.ui.unit.Dp,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -423,11 +428,13 @@ private fun AgendaContent(
             val groups = remember(events) {
                 events.sortedBy { it.begin }.groupBy { Instant.ofEpochMilli(it.begin).atZone(zone).toLocalDate() }
             }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = DS.xxl)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPadding)) {
                 groups.forEach { (day, dayEvents) ->
                     item(key = "h-$day") { DayHeader(dayTitle(context, day, today, locale), dayEvents.size) }
-                    items(dayEvents, key = { "event:${it.eventId}:${it.begin}" }) { event ->
-                        EventItemRow(event, settings, eventPrefs, Modifier.padding(horizontal = DS.lg, vertical = 3.dp)) { onOpen(event) }
+                    itemsIndexed(dayEvents, key = { _, it -> "event:${it.eventId}:${it.begin}" }) { index, event ->
+                        GroupedItem(index, dayEvents.size) {
+                            EventItemRow(event, settings, eventPrefs, Modifier) { onOpen(event) }
+                        }
                     }
                 }
             }
@@ -492,7 +499,7 @@ fun CalendarSelectionScreen(onBack: () -> Unit) {
                 icon = Icons.Filled.CalendarMonth,
                 divider = false,
                 onClick = { setAll(!isAll) },
-                trailing = { Switch(checked = isAll, onCheckedChange = { setAll(it) }) },
+                trailing = { CupertinoSwitch(checked = isAll, onCheckedChange = { setAll(it) }) },
             )
         }
 

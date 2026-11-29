@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +52,7 @@ import com.mathyusolutions.calarmi.ui.components.SymbolIcons
 import com.mathyusolutions.calarmi.ui.theme.DS
 import com.mathyusolutions.calarmi.ui.theme.parseHex
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 /** Ajustes › Categorías: las de fábrica y las propias, con su color e ícono. */
 @Composable
@@ -123,7 +123,7 @@ private fun CategoryEditorDialog(initial: CustomCategory, onDismiss: () -> Unit,
     var value by remember { mutableStateOf(initial.iconValue) }
     var pickingIcon by remember { mutableStateOf(false) }
     val tint = parseHex(color) ?: Color(0xFFAF52DE)
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial.name.isEmpty()) R.string.categories_new else R.string.categories_edit)) },
         text = {

@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -40,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -92,6 +90,7 @@ import com.mathyusolutions.calarmi.sharing.ui.StopSharingRow
 import com.mathyusolutions.calarmi.ui.components.CategorySelection
 import com.mathyusolutions.calarmi.ui.components.CategoryStyle
 import com.mathyusolutions.calarmi.ui.components.ReminderIcon
+import com.mathyusolutions.calarmi.ui.components.BarTextButton
 import com.mathyusolutions.calarmi.ui.components.ScreenScaffold
 import com.mathyusolutions.calarmi.ui.components.SectionCard
 import com.mathyusolutions.calarmi.ui.components.SettingRow
@@ -111,6 +110,8 @@ import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 private const val MAX_LEAD_TIMES = 5
 
@@ -341,7 +342,7 @@ fun ReminderEditorScreen(
             else -> stringResource(if (d.isNew) R.string.alarm_new else R.string.alarm_edit)
         },
         onBack = ::close,
-        actions = { TextButton(onClick = ::close) { Text(stringResource(R.string.action_done), fontWeight = FontWeight.Bold) } },
+        actions = { BarTextButton(stringResource(R.string.action_done), onClick = ::close, bold = true) },
     ) {
         // Título, notas e ícono
         SectionCard(
@@ -360,7 +361,7 @@ fun ReminderEditorScreen(
                 }
                 Spacer(Modifier.width(DS.md))
                 Column(verticalArrangement = Arrangement.spacedBy(DS.sm)) {
-                    EditorTextField(d.title, { v -> update { it.copy(title = v) } }, stringResource(R.string.editor_title_placeholder), isError = showTitleError, textStyle = MaterialTheme.typography.titleMedium, enabled = !readOnly)
+                    EditorTextField(d.title, { v -> update { it.copy(title = v) } }, stringResource(R.string.editor_title_placeholder), isError = showTitleError, textStyle = MaterialTheme.typography.titleLarge, enabled = !readOnly)
                     if (!readOnly || d.notes.isNotBlank()) {
                         EditorTextField(d.notes, { v -> update { it.copy(notes = v) } }, stringResource(R.string.editor_notes_placeholder), singleLine = false, enabled = !readOnly)
                     }
@@ -526,7 +527,7 @@ fun ReminderEditorScreen(
                 icon = if (d.isEnabled) Icons.Filled.Notifications else Icons.Filled.NotificationsOff,
                 iconTint = style.color,
                 divider = false,
-                trailing = { Switch(checked = d.isEnabled, enabled = !readOnly, onCheckedChange = { v -> update { it.copy(isEnabled = v) } }) },
+                trailing = { CupertinoSwitch(checked = d.isEnabled, enabled = !readOnly, onCheckedChange = { v -> update { it.copy(isEnabled = v) } }) },
             )
         }
 
@@ -666,7 +667,7 @@ fun ReminderEditorScreen(
     }
 
     if (confirmDelete) {
-        AlertDialog(
+        CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.alarm_delete_confirm_title)) },
             text = { Text(d.title) },
@@ -817,7 +818,7 @@ private fun TimeDialog(current: Long, onDismiss: () -> Unit, onPick: (Long) -> U
     val zone = ZoneId.systemDefault()
     val zoned = Instant.ofEpochMilli(current).atZone(zone)
     val state = rememberTimePickerState(zoned.hour, zoned.minute, DateFormat.is24HourFormat(context))
-    AlertDialog(
+    CupertinoAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
