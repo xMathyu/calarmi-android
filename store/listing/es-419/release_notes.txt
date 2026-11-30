@@ -1,5 +1,4 @@
-Nuevo diseño, más limpio:
-• Alarmas agrupadas por día en tarjetas, con interruptores y menús renovados.
-• Barra de pestañas flotante y barras de cristal esmerilado.
-• Título grande que se recoge al desplazar, y botones arriba en vez del botón flotante.
-• Nueva tipografía y alertas más claras.
+Las alarmas de una cuenta regresiva:
+• Las alarmas que pones desde una cuenta regresiva ahora salen en su pantalla, y cada alarma muestra a qué cuenta pertenece.
+• También al revés: la cuenta que creas desde una alarma queda unida a ella.
+• En una cuenta regresiva compartida, un aviso recuerda que las alarmas no se comparten con ella: cada una se invita aparte.

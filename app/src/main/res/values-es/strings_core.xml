@@ -231,6 +231,8 @@
     <string name="editor_enabled_footer_off">La alarma está apagada: no sonará hasta que la enciendas.</string>
     <string name="editor_create_countdown">Crear cuenta regresiva</string>
     <string name="editor_countdown_footer">Cuenta los días que faltan para la próxima vez que suene, en la pestaña Cuenta regresiva.</string>
+    <string name="editor_countdown_linked_footer">Esta alarma es de esta cuenta regresiva, que muestra todas sus alarmas.</string>
+    <string name="editor_countdown_linked_shared_footer">Esta alarma es de esta cuenta regresiva, pero tus amigos del evento no la reciben. Para que les suene, invítalos aquí abajo.</string>
     <string name="icon_kind_symbol">Símbolo</string>
     <string name="icon_kind_emoji">Emoji</string>
     <string name="icon_kind_photo">Foto</string>

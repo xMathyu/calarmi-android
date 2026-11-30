@@ -227,6 +227,8 @@
     <string name="editor_enabled_footer_off">The alarm is off: it won\'t ring until you turn it on.</string>
     <string name="editor_create_countdown">Create countdown</string>
     <string name="editor_countdown_footer">Counts down the days until it next rings, in the Countdown tab.</string>
+    <string name="editor_countdown_linked_footer">This alarm belongs to this countdown, which shows all of its alarms.</string>
+    <string name="editor_countdown_linked_shared_footer">This alarm belongs to this countdown, but friends in the event don\'t get it. To have it ring for them, invite them below.</string>
     <string name="icon_kind_symbol">Symbol</string>
     <string name="icon_kind_emoji">Emoji</string>
     <string name="icon_kind_photo">Photo</string>

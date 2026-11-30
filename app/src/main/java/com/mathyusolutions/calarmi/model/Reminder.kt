@@ -53,6 +53,11 @@ data class Reminder(
     val ownerLeadTimes: String? = null,
     /** Recibidas: los avisos que puso esta persona; `null` sigue los del dueño. */
     val personalLeadTimes: String? = null,
+    /**
+     * La cuenta regresiva a la que pertenece: se creó desde ella, o ella desde
+     * esta alarma. Solo de este teléfono: no viaja a lo compartido.
+     */
+    val countdownId: String? = null,
 ) {
     /** Propia y compartida con otras personas. */
     val isSharedByMe: Boolean get() = shareId != null && !isReceivedShare

@@ -81,7 +81,7 @@ class AppContainer(val app: Application) {
     }
     val categories: CategoryRepository by lazy { CategoryRepository(database.categories(), database.reminders()) }
     val countdowns: CountdownRepository by lazy {
-        CountdownRepository(database.countdowns(), photos, hooks = { sharing.hooks }) { WidgetUpdater.update(app) }
+        CountdownRepository(database.countdowns(), database.reminders(), photos, hooks = { sharing.hooks }) { WidgetUpdater.update(app) }
     }
 
     val isUserUnlocked: Boolean

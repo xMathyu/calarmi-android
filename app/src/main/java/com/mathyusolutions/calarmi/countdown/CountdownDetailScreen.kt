@@ -83,6 +83,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.mathyusolutions.calarmi.ui.components.Chevron
 import com.mathyusolutions.calarmi.ui.components.BarTextButton
+import androidx.compose.material.icons.filled.AddCircle
+import com.mathyusolutions.calarmi.domain.nextOccurrence
+import com.mathyusolutions.calarmi.ui.alarms.ReminderRow
+import com.mathyusolutions.calarmi.ui.components.CategoryStyle
+import com.mathyusolutions.calarmi.ui.components.GroupedDivider
 
 /** Lo que llega de la base: `event` nulo = ya no existe (se borró). */
 private class Loaded(val event: CountdownEvent?)
@@ -137,6 +142,9 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
             }
         }
     }
+    val alarms by remember(event.id) { container.reminders.forCountdown(event.id) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val customs by container.categories.categories.collectAsStateWithLifecycle(initialValue = emptyList())
     val content = event.cardContent()
     val photo by rememberCountdownPhoto(content.backgroundPhoto)
 
@@ -174,16 +182,36 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
                         Text(notes, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(DS.lg))
                     }
                 }
-                // Mientras el evento no haya pasado: una alarma ese día, a su hora o a las 9:00.
-                if (!event.status(now).isPast) {
-                    val navigator = com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator.current
-                    SectionCard {
-                        SettingRow(
-                            title = stringResource(R.string.countdowns_set_alarm),
-                            icon = Icons.Filled.Alarm,
-                            divider = false,
-                            onClick = { navigator.newReminder(initialDate = alarmDate(event, now), initialTitle = event.title) },
-                        )
+                // Sus alarmas (las creadas desde aquí, o la alarma de la que salió) y,
+                // mientras el evento no haya pasado, poner otra: ese día, a su hora o a las 9:00.
+                val canAddAlarm = !event.status(now).isPast
+                if (alarms.isNotEmpty() || canAddAlarm) {
+                    SectionCard(
+                        title = if (alarms.isNotEmpty()) stringResource(R.string.tab_alarms) else null,
+                        // Compartida (propia o recibida): las alarmas no viajan con ella.
+                        footer = if (event.isSharedByMe || event.isReceivedShare) stringResource(R.string.countdowns_alarms_not_shared) else null,
+                    ) {
+                        alarms.forEachIndexed { index, reminder ->
+                            ReminderRow(
+                                reminder = reminder,
+                                next = reminder.nextOccurrence(now),
+                                now = now,
+                                style = CategoryStyle.of(context, reminder, customs),
+                                onClick = { navigator.openReminder(reminder.id) },
+                                onToggle = { enabled -> scope.launch { container.reminders.setEnabled(reminder.id, enabled) } },
+                            )
+                            if (index < alarms.lastIndex || canAddAlarm) GroupedDivider(start = DS.lg + DS.avatarMd + DS.md)
+                        }
+                        if (canAddAlarm) {
+                            SettingRow(
+                                title = stringResource(if (alarms.isEmpty()) R.string.countdowns_set_alarm else R.string.countdowns_add_alarm),
+                                icon = if (alarms.isEmpty()) Icons.Filled.Alarm else Icons.Filled.AddCircle,
+                                divider = false,
+                                onClick = {
+                                    navigator.newReminder(initialDate = alarmDate(event, now), initialTitle = event.title, countdownId = event.id)
+                                },
+                            )
+                        }
                     }
                 }
                 if (!event.isReceivedShare) {

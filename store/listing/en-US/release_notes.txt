@@ -1,5 +1,4 @@
-A cleaner new design:
-• Alarms grouped by day in cards, with refreshed switches and menus.
-• Floating tab bar and frosted-glass bars.
-• Large titles that collapse as you scroll, with buttons at the top instead of the floating button.
-• New typography and clearer alerts.
+Alarms for a countdown:
+• Alarms you set from a countdown now show up on its screen, and each alarm shows which countdown it belongs to.
+• It works the other way too: a countdown you create from an alarm stays linked to it.
+• On a shared countdown, a note reminds you that alarms aren't shared with it: invite people to each alarm separately.

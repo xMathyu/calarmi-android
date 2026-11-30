@@ -264,8 +264,11 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
         val leftovers = created.filter { it != photo } + listOfNotNull(original?.photoPath?.takeIf { it != photo })
         created = ArrayList()
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        // Creada desde una alarma: queda unida a ella (y la alarma se ve en el detalle).
+        val fromReminder = if (isNew) prefill?.reminderId else null
         container.scope.launch {
             container.countdowns.save(event)
+            fromReminder?.let { container.reminders.linkCountdown(it, event.id) }
             leftovers.forEach(container.photos::delete)
         }
         onDone()

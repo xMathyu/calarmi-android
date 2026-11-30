@@ -97,6 +97,8 @@ import com.mathyusolutions.calarmi.ui.components.SettingRow
 import com.mathyusolutions.calarmi.ui.components.SymbolIcons
 import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
 import com.mathyusolutions.calarmi.ui.theme.DS
+import com.mathyusolutions.calarmi.ui.theme.parseHex
+import com.mathyusolutions.calarmi.countdown.CountdownFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -142,6 +144,8 @@ internal data class Draft(
     val challenge: WakeChallenge? = null,
     val isEnabled: Boolean = true,
     val createdAt: Long = System.currentTimeMillis(),
+    /** La cuenta regresiva a la que pertenece (al crearla desde una, ya viene puesta). */
+    val countdownId: String? = null,
 ) {
     fun toReminder(): Reminder = Reminder(
         id = id,
@@ -160,6 +164,7 @@ internal data class Draft(
         challenge = challenge,
         isEnabled = isEnabled,
         createdAt = createdAt,
+        countdownId = countdownId,
     )
 
     companion object {
@@ -168,7 +173,7 @@ internal data class Draft(
             recurrence = r.recurrence, additional = r.additionalSchedules, leadTimes = r.sortedLeadTimes,
             category = r.customCategoryId?.let { CategorySelection.Custom(it) } ?: CategorySelection.Builtin(r.category),
             iconKind = r.iconKind, symbol = r.symbolName, photoPath = r.photoPath, tone = r.tone,
-            challenge = r.challenge, isEnabled = r.isEnabled, createdAt = r.createdAt,
+            challenge = r.challenge, isEnabled = r.isEnabled, createdAt = r.createdAt, countdownId = r.countdownId,
         )
 
         /** La próxima hora en punto. */
@@ -190,6 +195,8 @@ fun ReminderEditorScreen(
     /** Alarma de otra persona que esta administra (personas de confianza): se lee y se guarda en su documento. */
     principal: String? = null,
     principalName: String? = null,
+    /** Se crea desde esta cuenta regresiva: queda unida a ella. */
+    countdownId: String? = null,
 ) {
     val context = LocalContext.current
     val container = CalarmiApp.container(context)
@@ -226,7 +233,12 @@ fun ReminderEditorScreen(
                     symbol = t.symbol,
                     challenge = t.challenge,
                 )
-            } ?: Draft(title = initialTitle.orEmpty(), date = initialDate ?: Draft.defaultDate(), leadTimes = listOf(settings.defaultLeadTime))
+            } ?: Draft(
+                title = initialTitle.orEmpty(),
+                date = initialDate ?: Draft.defaultDate(),
+                leadTimes = listOf(settings.defaultLeadTime),
+                countdownId = countdownId,
+            )
         }
         if (initial == null) onDone() else {
             draft = initial
@@ -531,15 +543,44 @@ fun ReminderEditorScreen(
             )
         }
 
+        // La cuenta regresiva a la que pertenece: lo guardado manda (se une también
+        // al crear la cuenta desde aquí); una nueva trae la de donde se creó.
+        val linkedId = if (delegated) null else stored?.countdownId ?: d.countdownId
+        val linked by remember(linkedId) {
+            if (linkedId == null) flowOf(null) else container.countdowns.observe(linkedId)
+        }.collectAsStateWithLifecycle(initialValue = null)
+        val linkedEvent = linked
         // Cuenta regresiva (una vez, mensual, anual)
         val next = nextRing(d)
-        if (!delegated && next != null && (next.second is RecurrenceRule.Once || next.second is RecurrenceRule.Monthly || next.second is RecurrenceRule.Yearly)) {
+        if (linkedEvent != null) {
+            // Si el evento está compartido y la alarma no, sus amigos no la reciben: se avisa
+            // (y «Invitar amigos» está justo debajo).
+            val eventShared = linkedEvent.isSharedByMe || linkedEvent.isReceivedShare
+            val footer = if (eventShared && !sharedByMe && !received) R.string.editor_countdown_linked_shared_footer else R.string.editor_countdown_linked_footer
+            SectionCard(title = stringResource(R.string.tab_countdowns), footer = stringResource(footer)) {
+                SettingRow(
+                    title = linkedEvent.title,
+                    subtitle = CountdownFormat.date(context, linkedEvent.target(), linkedEvent.includesTime),
+                    icon = Icons.Filled.HourglassBottom,
+                    iconTint = parseHex(linkedEvent.colorHex) ?: style.color,
+                    // Sin guardar todavía, la alarma no saldría en su detalle: solo se informa.
+                    showChevron = !d.isNew,
+                    divider = false,
+                    onClick = if (d.isNew) null else ({ navigator.openCountdown(linkedEvent.id) }),
+                )
+            }
+        } else if (!delegated && next != null && (next.second is RecurrenceRule.Once || next.second is RecurrenceRule.Monthly || next.second is RecurrenceRule.Yearly)) {
             SectionCard(footer = stringResource(R.string.editor_countdown_footer)) {
                 SettingRow(
                     title = stringResource(R.string.editor_create_countdown),
                     icon = Icons.Filled.HourglassBottom,
                     divider = false,
-                    onClick = {
+                    onClick = onClick@{
+                        // Sin nombre no se puede guardar la alarma, y sin guardarla no se puede unir.
+                        if (d.title.isBlank()) {
+                            showTitleError = true
+                            return@onClick
+                        }
                         scope.launch {
                             // Las recibidas no cuentan para el límite (son de quien las compartió).
                             val count = container.countdowns.countdowns.first().count { !it.isReceivedShare }
@@ -547,9 +588,18 @@ fun ReminderEditorScreen(
                                 navigator.openPaywall(PlusFeature.UNLIMITED_COUNTDOWNS)
                                 return@launch
                             }
+                            // Se guarda antes, como al invitar: así la cuenta, al crearse, queda unida a ella.
+                            val current = draft ?: return@launch
+                            if (current != original) {
+                                container.reminders.save(current.toReminder())
+                                val saved = current.copy(isNew = false)
+                                draft = saved
+                                original = saved
+                            }
                             val usesPhoto = d.iconKind == ReminderIconKind.PHOTO && d.photoPath != null
                             navigator.newCountdown(
                                 CountdownPrefill(
+                                    reminderId = current.id,
                                     title = d.title.trim(),
                                     date = next.first,
                                     includesTime = true,

@@ -231,6 +231,8 @@
     <string name="editor_enabled_footer_off">O alarme está desativado: ele não vai tocar até você ativá-lo.</string>
     <string name="editor_create_countdown">Criar contagem regressiva</string>
     <string name="editor_countdown_footer">Conta os dias que faltam para a próxima vez que tocar, na aba Contagem regressiva.</string>
+    <string name="editor_countdown_linked_footer">Este alarme pertence a esta contagem regressiva, que mostra todos os seus alarmes.</string>
+    <string name="editor_countdown_linked_shared_footer">Este alarme pertence a esta contagem regressiva, mas seus amigos do evento não o recebem. Para que toque para eles, convide-os abaixo.</string>
     <string name="icon_kind_symbol">Símbolo</string>
     <string name="icon_kind_emoji">Emoji</string>
     <string name="icon_kind_photo">Foto</string>

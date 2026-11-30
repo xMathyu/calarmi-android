@@ -64,4 +64,6 @@ data class CountdownPrefill(
     val iconValue: String = CountdownEvent.DEFAULT_EMOJI,
     /** Foto de la alarma: se copia para la cuenta. */
     val photoPath: String? = null,
+    /** La alarma de la que sale: al crear la cuenta, queda unida a ella. */
+    val reminderId: String? = null,
 )

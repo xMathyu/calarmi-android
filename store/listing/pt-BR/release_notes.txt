@@ -1,5 +1,4 @@
-Novo visual, mais limpo:
-• Alarmes agrupados por dia em cartões, com interruptores e menus renovados.
-• Barra de abas flutuante e barras de vidro fosco.
-• Título grande que recolhe ao rolar, com botões no topo em vez do botão flutuante.
-• Nova tipografia e alertas mais claros.
+Os alarmes de uma contagem regressiva:
+• Os alarmes que você define a partir de uma contagem regressiva agora aparecem na tela dela, e cada alarme mostra a qual contagem pertence.
+• Também ao contrário: a contagem que você cria a partir de um alarme fica ligada a ele.
+• Numa contagem regressiva compartilhada, um aviso lembra que os alarmes não são compartilhados com ela: convide para cada alarme separadamente.

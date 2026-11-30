@@ -33,7 +33,11 @@ fun parseLeadTimes(csv: String?): List<AlarmLeadTime>? =
     csv?.split(",")?.mapNotNull { it.trim().toIntOrNull()?.let(AlarmLeadTime::fromSeconds) }
         ?.distinct()?.sortedBy { it.seconds }?.ifEmpty { null }
 
-/** Lo que el editor no conoce y no debe perder al guardar: a qué share está unida. */
+/**
+ * Lo que el editor no conoce y no debe perder al guardar: a qué share está unida
+ * y a qué cuenta regresiva (esa unión la ponen y la quitan `linkCountdown` y el
+ * borrado de la cuenta; el editor solo la da al crear la alarma).
+ */
 fun Reminder.keepingSyncFields(from: Reminder?): Reminder = if (from == null) this else copy(
     shareId = from.shareId,
     isReceivedShare = from.isReceivedShare,
@@ -42,6 +46,7 @@ fun Reminder.keepingSyncFields(from: Reminder?): Reminder = if (from == null) th
     sharePhotoRevision = from.sharePhotoRevision,
     ownerLeadTimes = from.ownerLeadTimes,
     personalLeadTimes = from.personalLeadTimes,
+    countdownId = from.countdownId,
 )
 
 fun CountdownEvent.keepingSyncFields(from: CountdownEvent?): CountdownEvent = if (from == null) this else copy(
@@ -67,6 +72,12 @@ class ReminderRepository(
     fun observe(id: String): Flow<Reminder?> = dao.observe(id)
     suspend fun all(): List<Reminder> = dao.all()
     suspend fun byId(id: String): Reminder? = dao.byId(id)
+
+    /** Las alarmas que pertenecen a una cuenta regresiva. */
+    fun forCountdown(countdownId: String): Flow<List<Reminder>> = dao.observeForCountdown(countdownId)
+
+    /** Une la alarma a una cuenta regresiva (o la suelta con `null`). No cambia cuándo suena. */
+    suspend fun linkCountdown(id: String, countdownId: String?) = dao.setCountdown(id, countdownId)
 
     /**
      * `syncRemote = false` guarda sin avisar a lo compartido (quien llama ya va a
@@ -123,6 +134,7 @@ class CategoryRepository(private val dao: CategoryDao, private val reminders: Re
 
 class CountdownRepository(
     private val dao: CountdownDao,
+    private val reminders: ReminderDao,
     private val photos: PhotoStore,
     private val hooks: () -> SyncHooks = { SyncHooks.NONE },
     private val onChanged: suspend () -> Unit,
@@ -143,9 +155,11 @@ class CountdownRepository(
         if (syncRemote) hooks().countdownSaved(saved, previous)
     }
 
+    /** Sus alarmas no se borran: siguen sonando, ya sin cuenta. */
     suspend fun delete(id: String) {
         val current = dao.byId(id) ?: return
         dao.deleteById(id)
+        reminders.clearCountdown(id)
         current.photoPath?.let(photos::delete)
         onChanged()
         hooks().countdownDeleted(current)

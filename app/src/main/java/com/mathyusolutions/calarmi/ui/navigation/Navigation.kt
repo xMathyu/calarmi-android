@@ -15,6 +15,8 @@ import kotlinx.serialization.Serializable
     val initialTitle: String? = null,
     val principal: String? = null,
     val principalName: String? = null,
+    /** La cuenta regresiva desde la que se crea: la alarma queda unida a ella. */
+    val countdownId: String? = null,
 )
 @Serializable data class CountdownDetailRoute(val id: String)
 @Serializable data class CountdownEditorRoute(val id: String? = null, val prefillJson: String? = null)
@@ -36,8 +38,11 @@ enum class HomeTab { ALARMS, CALENDAR, COUNTDOWNS, ASSISTANT, SETTINGS }
 interface AppNavigator {
     fun back()
     fun selectTab(tab: HomeTab)
-    /** `initialDate`: el día elegido en el calendario (la alarma empieza ese día). */
-    fun newReminder(template: String? = null, initialDate: Long? = null, initialTitle: String? = null)
+    /**
+     * `initialDate`: el día elegido en el calendario (la alarma empieza ese día).
+     * `countdownId`: se crea desde esa cuenta regresiva y queda unida a ella.
+     */
+    fun newReminder(template: String? = null, initialDate: Long? = null, initialTitle: String? = null, countdownId: String? = null)
     fun openReminder(id: String)
     fun newCountdown(prefill: CountdownPrefill? = null)
     fun openCountdown(id: String)

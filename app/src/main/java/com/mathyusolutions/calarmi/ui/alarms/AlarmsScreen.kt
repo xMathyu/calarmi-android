@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.HourglassBottom
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenu
@@ -123,6 +124,9 @@ fun AlarmsScreen() {
     val navigator = LocalAppNavigator.current
     val reminders by container.reminders.reminders.collectAsStateWithLifecycle(initialValue = null)
     val customs by container.categories.categories.collectAsStateWithLifecycle(initialValue = emptyList())
+    // El nombre de la cuenta regresiva de cada alarma que pertenece a una.
+    val countdowns by container.countdowns.countdowns.collectAsStateWithLifecycle(initialValue = emptyList())
+    val eventTitles = remember(countdowns) { countdowns.associate { it.id to it.title } }
     var filter by remember { mutableStateOf(emptySet<ReminderCategory>()) }
     var showFilter by remember { mutableStateOf(false) }
     // Para que «Hoy», «Mañana» y lo vencido se recalculen con el reloj.
@@ -210,6 +214,7 @@ fun AlarmsScreen() {
                                     next = next,
                                     now = now,
                                     style = CategoryStyle.of(context, reminder, customs),
+                                    eventTitle = reminder.countdownId?.let(eventTitles::get),
                                     onClick = { navigator.openReminder(reminder.id) },
                                     onToggle = { enabled -> scope.launch { container.reminders.setEnabled(reminder.id, enabled) } },
                                     onDelete = { scope.launch { container.reminders.delete(reminder.id) } },
@@ -230,6 +235,7 @@ fun AlarmsScreen() {
                                     next = next,
                                     now = now,
                                     style = CategoryStyle.of(context, reminder, customs),
+                                    eventTitle = reminder.countdownId?.let(eventTitles::get),
                                     onClick = { navigator.openReminder(reminder.id) },
                                     onToggle = {},
                                     onDelete = { scope.launch { container.reminders.delete(reminder.id) } },
@@ -277,6 +283,7 @@ private fun GroupedReminderRow(
     next: Long?,
     now: Long,
     style: CategoryStyle,
+    eventTitle: String?,
     onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit,
@@ -289,7 +296,7 @@ private fun GroupedReminderRow(
             .background(LocalIos.current.card),
     ) {
         SwipeToDelete(onDelete = onDelete) {
-            ReminderRow(reminder, next, now, style, onClick, onToggle)
+            ReminderRow(reminder, next, now, style, onClick, onToggle, eventTitle = eventTitle)
         }
         if (index < count - 1) GroupedDivider(start = DS.lg + DS.avatarMd + DS.md)
     }
@@ -317,14 +324,17 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
     ) { content() }
 }
 
+/** Una alarma de la lista (también en el detalle de su cuenta regresiva). */
 @Composable
-private fun ReminderRow(
+internal fun ReminderRow(
     reminder: Reminder,
     next: Long?,
     now: Long,
     style: CategoryStyle,
     onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
+    /** La cuenta regresiva a la que pertenece; `null` en su propio detalle (ya se sabe). */
+    eventTitle: String? = null,
 ) {
     val context = LocalContext.current
     val expired = next == null
@@ -366,7 +376,7 @@ private fun ReminderRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Badges(reminder, expired, style.color)
+                    Badges(reminder, expired, style.color, eventTitle)
                 }
             }
             // Una recibida la enciende o la apaga su dueño: aquí el interruptor solo informa.
@@ -382,13 +392,18 @@ private fun ReminderRow(
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Badges(reminder: Reminder, expired: Boolean, tint: Color) {
+private fun Badges(reminder: Reminder, expired: Boolean, tint: Color, eventTitle: String?) {
     val context = LocalContext.current
     val items = buildList {
         if (expired) add(Triple(Icons.Filled.Warning, stringResource(R.string.alarm_expired), MaterialTheme.colorScheme.onSurfaceVariant))
         if (reminder.recurrence.isRecurring) add(Triple(Icons.Filled.Repeat, reminder.recurrence.summary(context), tint))
         if (reminder.additionalSchedules.isNotEmpty()) add(Triple(Icons.Filled.EventNote, "+${reminder.additionalSchedules.size}", tint))
         if (reminder.isReceivedShare) add(Triple(Icons.Filled.People, stringResource(R.string.sharing_badge), MaterialTheme.colorScheme.onSurfaceVariant))
+        // El nombre del evento solo si dice algo más que el de la alarma (al crearla desde él, es el mismo).
+        if (eventTitle != null) {
+            val label = if (eventTitle.trim() == reminder.title.trim()) stringResource(R.string.tab_countdowns) else eventTitle
+            add(Triple(Icons.Filled.HourglassBottom, label, tint))
+        }
     }
     if (items.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(DS.xs + 2.dp), modifier = Modifier.padding(top = 1.dp)) {

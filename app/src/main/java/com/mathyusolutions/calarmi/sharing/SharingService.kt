@@ -849,6 +849,8 @@ class SharingService(private val container: AppContainer) {
             sharePhotoRevision = appliedPhotoRevision,
             ownerLeadTimes = leadTimesCsv(remote.leadTimes),
             personalLeadTimes = local?.personalLeadTimes,
+            // La cuenta regresiva a la que la unió esta persona: es de aquí, no del dueño.
+            countdownId = local?.countdownId,
         )
         dao.upsert(updated)
         if (notify && local != null && !ShareNotifications.sameSchedules(local, updated)) {

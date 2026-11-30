@@ -91,6 +91,17 @@ interface ReminderDao {
 
     @Query("UPDATE reminders SET shareId = :shareId, sharePhotoRevision = :photoRevision WHERE id = :id")
     suspend fun setShare(id: String, shareId: String?, photoRevision: Long)
+
+    /** Las alarmas de una cuenta regresiva. */
+    @Query("SELECT * FROM reminders WHERE countdownId = :countdownId ORDER BY date")
+    fun observeForCountdown(countdownId: String): Flow<List<Reminder>>
+
+    @Query("UPDATE reminders SET countdownId = :countdownId WHERE id = :id")
+    suspend fun setCountdown(id: String, countdownId: String?)
+
+    /** Se borró la cuenta: sus alarmas siguen, ya sueltas. */
+    @Query("UPDATE reminders SET countdownId = NULL WHERE countdownId = :countdownId")
+    suspend fun clearCountdown(countdownId: String)
 }
 
 @Dao
@@ -136,7 +147,7 @@ interface CountdownDao {
 
 @Database(
     entities = [Reminder::class, CustomCategory::class, CountdownEvent::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -153,7 +164,7 @@ abstract class AppDatabase : RoomDatabase() {
          */
         fun create(storage: Context): AppDatabase =
             Room.databaseBuilder(storage, AppDatabase::class.java, "calarmi.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
 
         /**
@@ -174,6 +185,13 @@ abstract class AppDatabase : RoomDatabase() {
                 }
                 db.execSQL("ALTER TABLE `reminders` ADD COLUMN `ownerLeadTimes` TEXT")
                 db.execSQL("ALTER TABLE `reminders` ADD COLUMN `personalLeadTimes` TEXT")
+            }
+        }
+
+        /** v3: a qué cuenta regresiva pertenece cada alarma. Las de antes quedan sueltas. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `reminders` ADD COLUMN `countdownId` TEXT")
             }
         }
     }

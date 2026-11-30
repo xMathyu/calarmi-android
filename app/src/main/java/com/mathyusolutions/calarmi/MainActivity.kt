@@ -214,8 +214,10 @@ class MainActivity : AppCompatActivity() {
             requestedTab.value = tab
             nav.popBackStack(HomeRoute, inclusive = false)
         }
-        override fun newReminder(template: String?, initialDate: Long?, initialTitle: String?) =
-            nav.navigate(ReminderEditorRoute(template = template, initialDate = initialDate, initialTitle = initialTitle)) { launchSingleTop = true }
+        override fun newReminder(template: String?, initialDate: Long?, initialTitle: String?, countdownId: String?) =
+            nav.navigate(
+                ReminderEditorRoute(template = template, initialDate = initialDate, initialTitle = initialTitle, countdownId = countdownId),
+            ) { launchSingleTop = true }
         override fun openReminder(id: String) = nav.navigate(ReminderEditorRoute(id = id)) { launchSingleTop = true }
         override fun newCountdown(prefill: CountdownPrefill?) = nav.navigate(
             CountdownEditorRoute(prefillJson = prefill?.let { AppJson.encodeToString(CountdownPrefill.serializer(), it) }),
@@ -268,6 +270,7 @@ private fun AppNavHost(nav: NavHostController, tab: HomeTab, onTab: (HomeTab) ->
                 initialTitle = route.initialTitle,
                 principal = route.principal,
                 principalName = route.principalName,
+                countdownId = route.countdownId,
                 onDone = { nav.popBackStack() },
             )
         }

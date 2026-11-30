@@ -60,4 +60,6 @@
     <string name="widget_preview_emoji">🎤</string>
     <string name="widget_preview_time">7:30</string>
     <string name="countdowns_set_alarm">Poner una alarma para ese día</string>
+    <string name="countdowns_add_alarm">Poner otra alarma</string>
+    <string name="countdowns_alarms_not_shared">Las alarmas no se comparten con el evento. Para que a tus amigos les suene una, ábrela y toca «Invitar amigos».</string>
 </resources>

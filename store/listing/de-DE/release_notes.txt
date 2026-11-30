@@ -1,5 +1,4 @@
-Neues, aufgeräumtes Design:
-• Wecker nach Tag gruppiert in Karten, mit neuen Schaltern und Menüs.
-• Schwebende Tab-Leiste und Leisten aus Milchglas.
-• Große Titel, die beim Scrollen einklappen, mit Tasten oben statt der schwebenden Taste.
-• Neue Schrift und klarere Hinweise.
+Wecker für einen Countdown:
+• Wecker, die du aus einem Countdown stellst, erscheinen jetzt auf seinem Bildschirm, und jeder Wecker zeigt, zu welchem Countdown er gehört.
+• Auch umgekehrt: Ein Countdown, den du aus einem Wecker erstellst, bleibt mit ihm verbunden.
+• Bei einem geteilten Countdown erinnert ein Hinweis daran, dass Wecker nicht mitgeteilt werden: Lade zu jedem Wecker einzeln ein.
