@@ -1,4 +1,4 @@
-Alarms for a countdown:
-• Alarms you set from a countdown now show up on its screen, and each alarm shows which countdown it belongs to.
-• It works the other way too: a countdown you create from an alarm stays linked to it.
-• On a shared countdown, a note reminds you that alarms aren't shared with it: invite people to each alarm separately.
+Push-ups and squats:
+• New get-up challenges: "Push-ups" and "Squats".
+• For push-ups, stand the phone up on the floor, facing you: the camera counts each push-up. Nothing is recorded and nothing leaves your phone. If you'd rather not use the camera, they're counted with the screen.
+• For squats, hold the phone in your hand and the motion sensor counts each one.

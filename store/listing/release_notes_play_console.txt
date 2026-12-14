@@ -1,24 +1,24 @@
 <es-419>
-Las alarmas de una cuenta regresiva:
-• Las alarmas que pones desde una cuenta regresiva ahora salen en su pantalla, y cada alarma muestra a qué cuenta pertenece.
-• También al revés: la cuenta que creas desde una alarma queda unida a ella.
-• En una cuenta regresiva compartida, un aviso recuerda que las alarmas no se comparten con ella: cada una se invita aparte.
+Flexiones y sentadillas:
+• Nuevos retos para levantarte: «Flexiones» y «Sentadillas».
+• En las flexiones, apoya el teléfono de pie en el suelo, mirando hacia ti: la cámara cuenta cada flexión. No se graba nada y nada sale del teléfono. Si prefieres no usar la cámara, se cuentan con la pantalla.
+• En las sentadillas, el teléfono va en la mano y el sensor de movimiento cuenta cada una.
 </es-419>
 <en-US>
-Alarms for a countdown:
-• Alarms you set from a countdown now show up on its screen, and each alarm shows which countdown it belongs to.
-• It works the other way too: a countdown you create from an alarm stays linked to it.
-• On a shared countdown, a note reminds you that alarms aren't shared with it: invite people to each alarm separately.
+Push-ups and squats:
+• New get-up challenges: "Push-ups" and "Squats".
+• For push-ups, stand the phone up on the floor, facing you: the camera counts each push-up. Nothing is recorded and nothing leaves your phone. If you'd rather not use the camera, they're counted with the screen.
+• For squats, hold the phone in your hand and the motion sensor counts each one.
 </en-US>
 <pt-BR>
-Os alarmes de uma contagem regressiva:
-• Os alarmes que você define a partir de uma contagem regressiva agora aparecem na tela dela, e cada alarme mostra a qual contagem pertence.
-• Também ao contrário: a contagem que você cria a partir de um alarme fica ligada a ele.
-• Numa contagem regressiva compartilhada, um aviso lembra que os alarmes não são compartilhados com ela: convide para cada alarme separadamente.
+Flexões e agachamentos:
+• Novos desafios para levantar: "Flexões" e "Agachamentos".
+• Nas flexões, apoie o celular em pé no chão, virado para você: a câmera conta cada flexão. Nada é gravado e nada sai do celular. Se preferir não usar a câmera, elas são contadas com a tela.
+• Nos agachamentos, o celular fica na mão e o sensor de movimento conta cada um.
 </pt-BR>
 <de-DE>
-Wecker für einen Countdown:
-• Wecker, die du aus einem Countdown stellst, erscheinen jetzt auf seinem Bildschirm, und jeder Wecker zeigt, zu welchem Countdown er gehört.
-• Auch umgekehrt: Ein Countdown, den du aus einem Wecker erstellst, bleibt mit ihm verbunden.
-• Bei einem geteilten Countdown erinnert ein Hinweis daran, dass Wecker nicht mitgeteilt werden: Lade zu jedem Wecker einzeln ein.
+Liegestütze und Kniebeugen:
+• Neue Aufsteh-Aufgaben: „Liegestütze" und „Kniebeugen".
+• Bei Liegestützen stellst du das Telefon aufrecht auf den Boden, zu dir gerichtet: Die Kamera zählt jeden Liegestütz. Nichts wird aufgenommen und nichts verlässt dein Telefon. Wenn du die Kamera lieber nicht nutzt, wird mit dem Bildschirm gezählt.
+• Bei Kniebeugen hältst du das Telefon in der Hand und der Bewegungssensor zählt jede einzelne.
 </de-DE>

@@ -1,4 +1,4 @@
-Os alarmes de uma contagem regressiva:
-• Os alarmes que você define a partir de uma contagem regressiva agora aparecem na tela dela, e cada alarme mostra a qual contagem pertence.
-• Também ao contrário: a contagem que você cria a partir de um alarme fica ligada a ele.
-• Numa contagem regressiva compartilhada, um aviso lembra que os alarmes não são compartilhados com ela: convide para cada alarme separadamente.
+Flexões e agachamentos:
+• Novos desafios para levantar: "Flexões" e "Agachamentos".
+• Nas flexões, apoie o celular em pé no chão, virado para você: a câmera conta cada flexão. Nada é gravado e nada sai do celular. Se preferir não usar a câmera, elas são contadas com a tela.
+• Nos agachamentos, o celular fica na mão e o sensor de movimento conta cada um.
