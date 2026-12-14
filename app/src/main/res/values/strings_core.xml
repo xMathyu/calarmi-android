@@ -127,6 +127,8 @@
     <string name="challenge_tilt">Maze</string>
     <string name="challenge_reflex">Catch</string>
     <string name="challenge_qr">QR code</string>
+    <string name="challenge_pushups">Push-ups</string>
+    <string name="challenge_squats">Squats</string>
     <string name="challenge_math_desc">Solve arithmetic problems on a number pad.</string>
     <string name="challenge_memory_desc">Repeat the sequence of tiles that lights up.</string>
     <string name="challenge_order_desc">Tap the numbers in order, from 1 to the last, on a shuffled grid.</string>
@@ -143,6 +145,8 @@
     <string name="challenge_tilt_desc">Tilt the phone to roll the ball to the exit.</string>
     <string name="challenge_reflex_desc">Tap the targets as they pop up, before they vanish.</string>
     <string name="challenge_qr_desc">Scan a QR code or barcode you register, such as the one on your toothpaste.</string>
+    <string name="challenge_pushups_desc">Stand the phone on the floor facing you and do push-ups in front of it: the camera counts each one.</string>
+    <string name="challenge_squats_desc">Do squats with the phone in your hand: the motion sensor counts each one.</string>
     <string name="difficulty_easy">Easy</string>
     <string name="difficulty_medium">Medium</string>
     <string name="difficulty_hard">Hard</string>

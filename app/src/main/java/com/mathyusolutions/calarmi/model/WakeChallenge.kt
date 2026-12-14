@@ -51,7 +51,9 @@ data class WakeChallenge(
         @SerialName("steps") STEPS(Group.BODY, R.string.challenge_steps, R.string.challenge_steps_desc, "figure.walk"),
         @SerialName("tilt") TILT(Group.BODY, R.string.challenge_tilt, R.string.challenge_tilt_desc, "circle.dotted.and.circle"),
         @SerialName("reflex") REFLEX(Group.BODY, R.string.challenge_reflex, R.string.challenge_reflex_desc, "scope"),
-        @SerialName("qr") QR(Group.GET_UP, R.string.challenge_qr, R.string.challenge_qr_desc, "qrcode.viewfinder");
+        @SerialName("qr") QR(Group.GET_UP, R.string.challenge_qr, R.string.challenge_qr_desc, "qrcode.viewfinder"),
+        @SerialName("pushups") PUSHUPS(Group.GET_UP, R.string.challenge_pushups, R.string.challenge_pushups_desc, "figure.core.training"),
+        @SerialName("squats") SQUATS(Group.GET_UP, R.string.challenge_squats, R.string.challenge_squats_desc, "figure.strengthtraining.functional");
 
         /** Hace falta Plus para ELEGIRLO; uno ya elegido sigue sonando sin Plus. */
         val requiresPlus: Boolean get() = group == Group.ARCADE

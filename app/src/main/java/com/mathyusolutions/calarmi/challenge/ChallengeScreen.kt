@@ -206,6 +206,8 @@ private fun ChallengeGame(challenge: WakeChallenge, isPractice: Boolean, onSolve
             returnToHost = !isPractice,
             modifier = modifier,
         )
+        WakeChallenge.Kind.PUSHUPS -> PushupsChallengeGame(difficulty, isPractice, onSolved, modifier)
+        WakeChallenge.Kind.SQUATS -> SquatsChallengeGame(difficulty, onSolved, modifier)
     }
 }
 

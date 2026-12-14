@@ -131,6 +131,8 @@
     <string name="challenge_tilt">Labirinto</string>
     <string name="challenge_reflex">Capture</string>
     <string name="challenge_qr">Código QR</string>
+    <string name="challenge_pushups">Flexões</string>
+    <string name="challenge_squats">Agachamentos</string>
     <string name="challenge_math_desc">Resolva contas no teclado numérico.</string>
     <string name="challenge_memory_desc">Repita a sequência de quadrados que se acendem.</string>
     <string name="challenge_order_desc">Toque nos números em ordem, do 1 ao último, em uma grade embaralhada.</string>
@@ -147,6 +149,8 @@
     <string name="challenge_tilt_desc">Incline o celular para levar a bola até a saída.</string>
     <string name="challenge_reflex_desc">Toque nos alvos que aparecem antes que eles sumam.</string>
     <string name="challenge_qr_desc">Escaneie um código QR ou de barras que você registrar, como o da pasta de dente.</string>
+    <string name="challenge_pushups_desc">Apoie o celular em pé no chão, virado para você, e faça flexões na frente dele: a câmera conta cada uma.</string>
+    <string name="challenge_squats_desc">Faça agachamentos com o celular na mão: o sensor de movimento conta cada um.</string>
     <string name="difficulty_easy">Fácil</string>
     <string name="difficulty_medium">Médio</string>
     <string name="difficulty_hard">Difícil</string>

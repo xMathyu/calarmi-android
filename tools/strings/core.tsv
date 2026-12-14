@@ -113,6 +113,8 @@ challenge_steps	Walk	Caminar	Caminhar
 challenge_tilt	Maze	Laberinto	Labirinto
 challenge_reflex	Catch	Atrapa	Capture
 challenge_qr	QR code	Código QR	Código QR
+challenge_pushups	Push-ups	Flexiones	Flexões
+challenge_squats	Squats	Sentadillas	Agachamentos
 challenge_math_desc	Solve arithmetic problems on a number pad.	Resuelve operaciones con el teclado numérico.	Resolva contas no teclado numérico.
 challenge_memory_desc	Repeat the sequence of tiles that lights up.	Repite la secuencia de casillas que se ilumina.	Repita a sequência de quadrados que se acendem.
 challenge_order_desc	Tap the numbers in order, from 1 to the last, on a shuffled grid.	Toca los números en orden, del 1 al último, en una cuadrícula revuelta.	Toque nos números em ordem, do 1 ao último, em uma grade embaralhada.
@@ -129,6 +131,8 @@ challenge_steps_desc	Take a few steps with the phone in hand: it counts real ste
 challenge_tilt_desc	Tilt the phone to roll the ball to the exit.	Inclina el teléfono para llevar la bola hasta la salida.	Incline o celular para levar a bola até a saída.
 challenge_reflex_desc	Tap the targets as they pop up, before they vanish.	Toca los objetivos que aparecen antes de que desaparezcan.	Toque nos alvos que aparecem antes que eles sumam.
 challenge_qr_desc	Scan a QR code or barcode you register, such as the one on your toothpaste.	Escanea un código QR o de barras que registres, por ejemplo el de la pasta de dientes.	Escaneie um código QR ou de barras que você registrar, como o da pasta de dente.
+challenge_pushups_desc	Stand the phone on the floor facing you and do push-ups in front of it: the camera counts each one.	Apoya el teléfono de pie en el suelo, mirando hacia ti, y haz flexiones delante: la cámara cuenta cada una.	Apoie o celular em pé no chão, virado para você, e faça flexões na frente dele: a câmera conta cada uma.
+challenge_squats_desc	Do squats with the phone in your hand: the motion sensor counts each one.	Haz sentadillas con el teléfono en la mano: el sensor de movimiento cuenta cada una.	Faça agachamentos com o celular na mão: o sensor de movimento conta cada um.
 difficulty_easy	Easy	Fácil	Fácil
 difficulty_medium	Medium	Media	Médio
 difficulty_hard	Hard	Difícil	Difícil
@@ -213,6 +217,8 @@ editor_enabled_footer_on	The alarm will ring according to the schedules and aler
 editor_enabled_footer_off	The alarm is off: it won't ring until you turn it on.	La alarma está apagada: no sonará hasta que la enciendas.	O alarme está desativado: ele não vai tocar até você ativá-lo.
 editor_create_countdown	Create countdown	Crear cuenta regresiva	Criar contagem regressiva
 editor_countdown_footer	Counts down the days until it next rings, in the Countdown tab.	Cuenta los días que faltan para la próxima vez que suene, en la pestaña Cuenta regresiva.	Conta os dias que faltam para a próxima vez que tocar, na aba Contagem regressiva.
+editor_countdown_linked_footer	This alarm belongs to this countdown, which shows all of its alarms.	Esta alarma es de esta cuenta regresiva, que muestra todas sus alarmas.	Este alarme pertence a esta contagem regressiva, que mostra todos os seus alarmes.
+editor_countdown_linked_shared_footer	This alarm belongs to this countdown, but friends in the event don't get it. To have it ring for them, invite them below.	Esta alarma es de esta cuenta regresiva, pero tus amigos del evento no la reciben. Para que les suene, invítalos aquí abajo.	Este alarme pertence a esta contagem regressiva, mas seus amigos do evento não o recebem. Para que toque para eles, convide-os abaixo.
 icon_kind_symbol	Symbol	Símbolo	Símbolo
 icon_kind_emoji	Emoji	Emoji	Emoji
 icon_kind_photo	Photo	Foto	Foto

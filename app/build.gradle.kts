@@ -76,6 +76,8 @@ android {
 
     androidResources {
         generateLocaleConfig = true
+        // MediaPipe abre el modelo de postura como descriptor de archivo: comprimido no se puede.
+        noCompress += "task"
     }
 }
 
@@ -115,6 +117,15 @@ dependencies {
     implementation(libs.billing.ktx)
     implementation(libs.play.services.code.scanner)
     implementation(libs.mlkit.genai.prompt)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    // Sin LiteRT-LM: solo lo usa el ImageEmbedder de MediaPipe (no la postura) y son
+    // más de 20 MB de bibliotecas nativas por arquitectura.
+    implementation(libs.mediapipe.tasks.vision) {
+        exclude(group = "com.google.ai.edge.litertlm", module = "litertlm-android")
+    }
     implementation(libs.coil.compose)
     implementation(libs.haze)
     implementation(libs.haze.blur)

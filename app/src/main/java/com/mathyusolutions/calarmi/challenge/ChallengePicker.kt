@@ -1,5 +1,9 @@
 package com.mathyusolutions.calarmi.challenge
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mathyusolutions.calarmi.CalarmiApp
@@ -82,6 +87,9 @@ fun ChallengePickerSheet(
         away = false
         onPauseOrDispose { }
     }
+    // Las flexiones se cuentan con la cámara: el permiso se pide al elegirlas,
+    // no con la alarma sonando. Si se niega, se cuentan con la pantalla.
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     fun select(kind: WakeChallenge.Kind?) {
         haptics.selection()
         if (kind == null) {
@@ -89,6 +97,12 @@ fun ChallengePickerSheet(
             return
         }
         if (selection?.kind == kind) return
+        if (kind == WakeChallenge.Kind.PUSHUPS &&
+            canCountWithCamera(context) &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+        ) {
+            cameraPermission.launch(Manifest.permission.CAMERA)
+        }
         onSelect(
             WakeChallenge(
                 kind = kind,

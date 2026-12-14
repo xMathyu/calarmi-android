@@ -3,6 +3,7 @@ package com.mathyusolutions.calarmi.challenge
 import androidx.compose.ui.geometry.Offset
 import com.mathyusolutions.calarmi.model.WakeChallenge.Difficulty
 import java.text.Normalizer
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -348,6 +349,404 @@ class StepPeakDetector {
         const val HIGH = 1.08
         const val LOW = 0.97
         const val MIN_INTERVAL = 0.3
+    }
+}
+
+// MARK: - Flexiones
+
+object PushupRules {
+    fun required(difficulty: Difficulty): Int = when (difficulty) {
+        Difficulty.EASY -> 5
+        Difficulty.MEDIUM -> 10
+        Difficulty.HARD -> 15
+    }
+
+    /**
+     * Si el sensor de proximidad ve algo cerca. Como el sistema en las llamadas:
+     * por debajo de 5 cm o del alcance del sensor (muchos solo dan dos valores,
+     * 0 y su alcance máximo).
+     */
+    fun isNear(distance: Float, maximumRange: Float): Boolean {
+        val limit = if (maximumRange > 0f) minOf(5f, maximumRange) else 5f
+        return distance >= 0f && distance < limit
+    }
+}
+
+/**
+ * Cuenta flexiones con el teléfono en el suelo, boca arriba, bajo la cara. Bajar
+ * es que la cara tape el sensor de proximidad o que la nariz o la barbilla toquen
+ * la pantalla (lo que pase primero; si pasan las dos cosas es una sola bajada), y
+ * la flexión cuenta al volver a subir. Solo vale si al bajar el teléfono estaba
+ * plano y boca arriba (`FaceUpTracker`), y entre dos tienen que pasar 0,6 s.
+ */
+class PushupCounter {
+    var reps = 0
+        private set
+
+    /** Si ahora mismo se está abajo (cerca del sensor o tocando la pantalla). */
+    var isDown = false
+        private set
+
+    private var near = false
+    private var touching = false
+    private var validDown = false
+    private var lastRep = Double.NEGATIVE_INFINITY
+
+    /** `time` en segundos. Devuelve si contó una flexión. */
+    fun setNear(value: Boolean, flat: Boolean, time: Double): Boolean {
+        near = value
+        return update(flat, time)
+    }
+
+    fun setTouching(value: Boolean, flat: Boolean, time: Double): Boolean {
+        touching = value
+        return update(flat, time)
+    }
+
+    private fun update(flat: Boolean, time: Double): Boolean {
+        val down = near || touching
+        if (down == isDown) return false
+        isDown = down
+        if (down) {
+            validDown = flat
+            return false
+        }
+        if (!validDown || time - lastRep < MIN_INTERVAL) return false
+        lastRep = time
+        reps += 1
+        return true
+    }
+
+    companion object {
+        const val MIN_INTERVAL = 0.6
+    }
+}
+
+/**
+ * Hombros y muñecas de un fotograma de la cámara, en la imagen ya derecha: `y`
+ * de 0 (arriba) a 1 (abajo). `null` = ese punto no se ve con confianza.
+ */
+data class PushupJoints(
+    val leftShoulderY: Double?,
+    val rightShoulderY: Double?,
+    val leftWristY: Double?,
+    val rightWristY: Double?,
+)
+
+/**
+ * Cuenta flexiones con la cámara: el teléfono de pie en el suelo, delante de la
+ * persona (o de lado), y un modelo de postura (MediaPipe en Android, Vision en
+ * iOS) que da hombros y muñecas en cada fotograma.
+ *
+ * Lo que se mide es cuánto están los hombros por encima de las manos en la
+ * imagen. Arriba, con los brazos estirados, es lo máximo (la referencia `top`,
+ * que se aprende sola); abajo, los hombros casi llegan a las manos. Así da igual
+ * la distancia a la cámara, si se mira de frente o de lado y cómo se doblen los
+ * codos. Baja por debajo del 55 % de la referencia y sube por encima del 80 %:
+ * la flexión cuenta al subir.
+ *
+ * No cuenta si las manos se movieron durante la bajada (más del 30 % de la
+ * referencia): con las manos apoyadas en el suelo no se mueven, y así no vale
+ * subir y bajar los brazos delante de la cámara sentado en la cama. Si una mano
+ * deja de verse un momento se usa dónde estaba, y si la persona entera deja de
+ * verse (abajo la cara puede taparlo todo) el conteo sigue donde iba.
+ */
+class CameraPushupCounter {
+    enum class Phase {
+        /** Nadie a la vista (o nadie en mucho rato). */
+        SEARCHING,
+
+        /** Se ve a alguien, pero no en posición: demasiado lejos o sin los brazos estirados. */
+        GET_READY,
+
+        /** Arriba, con los brazos estirados: toca bajar. */
+        UP,
+
+        /** Abajo: toca subir. */
+        DOWN,
+    }
+
+    var reps = 0
+        private set
+    var phase = Phase.SEARCHING
+        private set
+
+    /** Si en el último segundo se vio a alguien (hombros y manos). */
+    var isVisible = false
+        private set
+
+    private var smoothed = Double.NaN
+    private var lastTime = Double.NaN
+    private var top = 0.0
+    private var lastSeen = Double.NEGATIVE_INFINITY
+    private val wristMemory = doubleArrayOf(Double.NaN, Double.NaN)
+    private val wristSeen = doubleArrayOf(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY)
+    private var wristRef = Double.NaN
+    private var validDown = false
+    private var lastRep = Double.NEGATIVE_INFINITY
+
+    /** `time` en segundos; `joints` null si no se detectó a nadie. Devuelve si contó una flexión. */
+    fun process(joints: PushupJoints?, time: Double): Boolean {
+        val measure = joints?.let { measure(it, time) }
+        if (measure == null) {
+            isVisible = time - lastSeen <= LOST_AFTER
+            if (time - lastSeen > FORGET_AFTER) phase = Phase.SEARCHING
+            return false
+        }
+        val (distance, wristY) = measure
+        isVisible = true
+        lastSeen = time
+
+        val dt = if (lastTime.isNaN()) 0.0 else (time - lastTime).coerceIn(0.0, 0.5)
+        lastTime = time
+        smoothed = if (smoothed.isNaN() || dt == 0.0) distance else smoothed + (1 - exp(-dt / TAU)) * (distance - smoothed)
+        val s = smoothed
+
+        // La referencia sube al momento y baja despacio (no estando abajo), por si
+        // la persona se acerca o se aleja, o un fotograma raro la infló.
+        if (s > top) {
+            top = s
+        } else if (phase != Phase.DOWN) {
+            top += (1 - exp(-dt / TOP_DECAY)) * (s - top)
+        }
+        if (top < MIN_TOP) {
+            phase = Phase.GET_READY
+            return false
+        }
+
+        when (phase) {
+            Phase.SEARCHING, Phase.GET_READY -> {
+                if (s >= UP_RATIO * top) {
+                    phase = Phase.UP
+                    wristRef = wristY
+                } else {
+                    phase = Phase.GET_READY
+                }
+            }
+            Phase.UP -> {
+                wristRef = if (wristRef.isNaN()) wristY else wristRef + 0.3 * (wristY - wristRef)
+                if (s < DOWN_RATIO * top) {
+                    phase = Phase.DOWN
+                    validDown = true
+                }
+            }
+            Phase.DOWN -> {
+                if (abs(wristY - wristRef) > WRIST_TOLERANCE * top) validDown = false
+                if (s > UP_RATIO * top) {
+                    phase = Phase.UP
+                    wristRef = wristY
+                    if (validDown && time - lastRep >= MIN_INTERVAL) {
+                        lastRep = time
+                        reps += 1
+                        return true
+                    }
+                }
+            }
+        }
+        return false
+    }
+
+    /**
+     * Cuánto están los hombros por encima de las manos (media de los lados que
+     * se ven) y la altura media de las manos. Una mano que no se ve vale donde
+     * estaba hace poco: apoyada en el suelo no se mueve.
+     */
+    private fun measure(j: PushupJoints, time: Double): Pair<Double, Double>? {
+        val shoulders = arrayOf(j.leftShoulderY, j.rightShoulderY)
+        val wrists = arrayOf(j.leftWristY, j.rightWristY)
+        var distance = 0.0
+        var wrist = 0.0
+        var sides = 0
+        for (side in 0..1) {
+            val w = wrists[side]
+            if (w != null) {
+                wristMemory[side] = w
+                wristSeen[side] = time
+            }
+            val shoulder = shoulders[side] ?: continue
+            val wristY = w ?: wristMemory[side].takeIf { time - wristSeen[side] <= WRIST_MEMORY } ?: continue
+            distance += wristY - shoulder
+            wrist += wristY
+            sides += 1
+        }
+        if (sides == 0) return null
+        return distance / sides to wrist / sides
+    }
+
+    companion object {
+        const val TAU = 0.08
+        const val TOP_DECAY = 5.0
+        const val MIN_TOP = 0.06
+        const val DOWN_RATIO = 0.55
+        const val UP_RATIO = 0.8
+        const val WRIST_TOLERANCE = 0.3
+        const val WRIST_MEMORY = 3.0
+        const val MIN_INTERVAL = 0.6
+        const val LOST_AFTER = 1.0
+        const val FORGET_AFTER = 5.0
+    }
+}
+
+/**
+ * Si el teléfono está plano y boca arriba. Recibe el acelerómetro en g con la
+ * convención de iOS (boca arriba, z = −1) y lo suaviza para quedarse con la
+ * gravedad. Con histéresis, para que no parpadee: pasa a plano con menos de 30°
+ * de inclinación y deja de estarlo con más de 40°.
+ */
+class FaceUpTracker {
+    var isFlat = false
+        private set
+
+    private var gx = 0.0
+    private var gy = 0.0
+    private var gz = 0.0
+    private var lastTime = Double.NaN
+
+    /** `time` en segundos. Devuelve si está plano. */
+    fun process(x: Double, y: Double, z: Double, time: Double): Boolean {
+        if (lastTime.isNaN()) {
+            gx = x
+            gy = y
+            gz = z
+        } else {
+            val alpha = 1 - exp(-(time - lastTime).coerceIn(0.0, 0.1) / TAU)
+            gx += alpha * (x - gx)
+            gy += alpha * (y - gy)
+            gz += alpha * (z - gz)
+        }
+        lastTime = time
+        val norm = sqrt(gx * gx + gy * gy + gz * gz)
+        // Coseno del ángulo entre la pantalla y el techo.
+        val up = if (norm < 0.5) 0.0 else -gz / norm
+        isFlat = up > if (isFlat) COS_LEAVE else COS_ENTER
+        return isFlat
+    }
+
+    companion object {
+        const val TAU = 0.25
+        const val COS_ENTER = 0.866 // 30°
+        const val COS_LEAVE = 0.766 // 40°
+    }
+}
+
+// MARK: - Sentadillas
+
+object SquatRules {
+    fun required(difficulty: Difficulty): Int = when (difficulty) {
+        Difficulty.EASY -> 10
+        Difficulty.MEDIUM -> 15
+        Difficulty.HARD -> 25
+    }
+}
+
+/**
+ * Cuenta sentadillas con el teléfono en la mano a partir del módulo de la
+ * aceleración (en g), que no depende de cómo se sujete. Al empezar a bajar el
+ * módulo cae por debajo de 1 g; al frenar abajo y empujar para subir pasa de
+ * 1 g un buen rato (el «fondo»); al llegar arriba vuelve a caer.
+ *
+ * Se suaviza con una constante de tiempo de 0,15 s, así que da igual a qué ritmo
+ * entregue el sensor. Una sentadilla cuenta al terminar el fondo si: antes hubo
+ * una bajada (menos de 0,95 g), el fondo pasó de 1,06 g, estuvo por encima de
+ * 1,02 g al menos 0,35 s (un paso o una sacudida duran mucho menos), ninguna
+ * lectura pasó de 2,5 g (golpes y sacudidas fuertes) y pasaron 0,9 s desde la
+ * anterior. El fondo termina al caer por debajo de 0,95 g o tras 0,5 s quieto
+ * cerca de 1 g (una pausa abajo, o una subida tan suave que no frena).
+ */
+class SquatDetector {
+    var squats = 0
+        private set
+
+    private enum class State {
+        /** Esperando una bajada: así coger el teléfono no cuenta. */
+        UNARMED,
+
+        /** Hubo una bajada: el próximo fondo puede contar. */
+        ARMED,
+
+        /** Por encima de 1 g: frenando abajo y empujando para subir. */
+        BOTTOM,
+    }
+
+    private var state = State.UNARMED
+    private var smoothed = 1.0
+    private var lastTime = Double.NaN
+    private var rawMax = 0.0
+    private var bottomStart = 0.0
+    private var lastAboveMid = 0.0
+    private var peak = 0.0
+    private var quietSince = Double.NaN
+    private var lastSquat = Double.NEGATIVE_INFINITY
+
+    /** `magnitude` en g, `time` en segundos. Devuelve si contó una sentadilla. */
+    fun process(magnitude: Double, time: Double): Boolean {
+        if (lastTime.isNaN()) {
+            smoothed = magnitude
+        } else {
+            val alpha = 1 - exp(-(time - lastTime).coerceIn(0.0, 0.1) / TAU)
+            smoothed += alpha * (magnitude - smoothed)
+        }
+        lastTime = time
+        val s = smoothed
+        when (state) {
+            State.UNARMED -> {
+                if (s < LOW) {
+                    state = State.ARMED
+                    rawMax = magnitude
+                }
+            }
+            State.ARMED -> {
+                rawMax = maxOf(rawMax, magnitude)
+                if (s > MID) {
+                    state = State.BOTTOM
+                    bottomStart = time
+                    lastAboveMid = time
+                    peak = s
+                    quietSince = Double.NaN
+                }
+            }
+            State.BOTTOM -> {
+                rawMax = maxOf(rawMax, magnitude)
+                peak = maxOf(peak, s)
+                when {
+                    s >= MID -> {
+                        lastAboveMid = time
+                        quietSince = Double.NaN
+                    }
+                    s < LOW -> return endBottom(time, byDip = true)
+                    quietSince.isNaN() -> quietSince = time
+                    time - quietSince >= QUIET -> return endBottom(time, byDip = false)
+                }
+            }
+        }
+        return false
+    }
+
+    private fun endBottom(time: Double, byDip: Boolean): Boolean {
+        val counts = peak >= HIGH &&
+            lastAboveMid - bottomStart >= MIN_BOTTOM &&
+            rawMax <= MAX_RAW &&
+            time - lastSquat >= MIN_INTERVAL
+        // Si terminó en una caída, esa caída ya es la bajada de la siguiente.
+        // Si terminó quieto y contó, hay que esperar otra bajada: si no, la
+        // subida tras una pausa abajo contaría como otra sentadilla.
+        state = if (counts && !byDip) State.UNARMED else State.ARMED
+        rawMax = 0.0
+        if (!counts) return false
+        lastSquat = time
+        squats += 1
+        return true
+    }
+
+    companion object {
+        const val TAU = 0.15
+        const val HIGH = 1.06
+        const val MID = 1.02
+        const val LOW = 0.95
+        const val MIN_BOTTOM = 0.35
+        const val QUIET = 0.5
+        const val MIN_INTERVAL = 0.9
+        const val MAX_RAW = 2.5
     }
 }
 

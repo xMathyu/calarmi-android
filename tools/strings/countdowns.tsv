@@ -50,3 +50,5 @@ widget_preview_days_value	23	23	23
 widget_preview_emoji	🎤	🎤	🎤
 widget_preview_time	7:30	7:30	7:30
 countdowns_set_alarm	Set an alarm for that day	Poner una alarma para ese día	Definir um alarme para esse dia
+countdowns_add_alarm	Add another alarm	Poner otra alarma	Definir outro alarme
+countdowns_alarms_not_shared	Alarms aren't shared with the event. To have one ring for your friends too, open it and tap “Invite friends”.	Las alarmas no se comparten con el evento. Para que a tus amigos les suene una, ábrela y toca «Invitar amigos».	Os alarmes não são compartilhados com o evento. Para que um toque também para seus amigos, abra-o e toque em “Convidar amigos”.

@@ -131,6 +131,8 @@
     <string name="challenge_tilt">Laberinto</string>
     <string name="challenge_reflex">Atrapa</string>
     <string name="challenge_qr">Código QR</string>
+    <string name="challenge_pushups">Flexiones</string>
+    <string name="challenge_squats">Sentadillas</string>
     <string name="challenge_math_desc">Resuelve operaciones con el teclado numérico.</string>
     <string name="challenge_memory_desc">Repite la secuencia de casillas que se ilumina.</string>
     <string name="challenge_order_desc">Toca los números en orden, del 1 al último, en una cuadrícula revuelta.</string>
@@ -147,6 +149,8 @@
     <string name="challenge_tilt_desc">Inclina el teléfono para llevar la bola hasta la salida.</string>
     <string name="challenge_reflex_desc">Toca los objetivos que aparecen antes de que desaparezcan.</string>
     <string name="challenge_qr_desc">Escanea un código QR o de barras que registres, por ejemplo el de la pasta de dientes.</string>
+    <string name="challenge_pushups_desc">Apoya el teléfono de pie en el suelo, mirando hacia ti, y haz flexiones delante: la cámara cuenta cada una.</string>
+    <string name="challenge_squats_desc">Haz sentadillas con el teléfono en la mano: el sensor de movimiento cuenta cada una.</string>
     <string name="difficulty_easy">Fácil</string>
     <string name="difficulty_medium">Media</string>
     <string name="difficulty_hard">Difícil</string>
