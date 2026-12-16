@@ -1,3 +1,4 @@
 Zusätzliche Zeiten und Diagnose:
 • Behoben: Eine neu hinzugefügte zusätzliche Zeit klingelt jetzt noch am selben Tag. Vorher begann sie erst am nächsten Tag, sodass eine Zeit für heute nicht klingelte.
 • Neu unter „Settings › Diagnostics": ein Protokoll, wann jeder Wecker geplant wird und klingelt, zum Senden, falls einer nicht klingelt.
+• Liegestütze und Kniebeugen haben ein eigenes Symbol.

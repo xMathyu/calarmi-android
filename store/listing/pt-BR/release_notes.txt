@@ -1,3 +1,4 @@
 Horários extras e diagnóstico:
 • Corrigido: um horário extra recém-adicionado já toca no mesmo dia. Antes ele começava no dia seguinte, então um horário de hoje não tocava.
 • Novo em Ajustes › Diagnóstico: um registro de quando cada alarme é programado e toca, para enviar se algum não tocar.
+• Flexões e agachamentos têm um ícone próprio.
