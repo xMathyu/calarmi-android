@@ -443,7 +443,7 @@ fun ReminderEditorScreen(
                     icon = Icons.Filled.EditCalendar,
                     divider = false,
                     onClick = {
-                        update { it.copy(additional = it.additional + AlarmSchedule(date = it.date + 24 * 3600 * 1000L, recurrence = it.recurrence)) }
+                        update { it.copy(additional = it.additional + AlarmSchedule.addedAfter(it.date, it.recurrence)) }
                     },
                 )
             }
