@@ -1,4 +1,3 @@
-Push-ups and squats:
-• New get-up challenges: "Push-ups" and "Squats".
-• For push-ups, stand the phone up on the floor, facing you: the camera counts each push-up. Nothing is recorded and nothing leaves your phone. If you'd rather not use the camera, they're counted with the screen.
-• For squats, hold the phone in your hand and the motion sensor counts each one.
+Extra times and diagnostics:
+• Fixed: a newly added extra time now rings the same day. It used to start the next day, so a time set for today didn't ring.
+• New in Settings › Diagnostics: a log of when each alarm is scheduled and rings, to send us if one doesn't ring.

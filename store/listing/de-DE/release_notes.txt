@@ -1,4 +1,3 @@
-Liegestütze und Kniebeugen:
-• Neue Aufsteh-Aufgaben: „Liegestütze" und „Kniebeugen".
-• Bei Liegestützen stellst du das Telefon aufrecht auf den Boden, zu dir gerichtet: Die Kamera zählt jeden Liegestütz. Nichts wird aufgenommen und nichts verlässt dein Telefon. Wenn du die Kamera lieber nicht nutzt, wird mit dem Bildschirm gezählt.
-• Bei Kniebeugen hältst du das Telefon in der Hand und der Bewegungssensor zählt jede einzelne.
+Zusätzliche Zeiten und Diagnose:
+• Behoben: Eine neu hinzugefügte zusätzliche Zeit klingelt jetzt noch am selben Tag. Vorher begann sie erst am nächsten Tag, sodass eine Zeit für heute nicht klingelte.
+• Neu unter „Settings › Diagnostics": ein Protokoll, wann jeder Wecker geplant wird und klingelt, zum Senden, falls einer nicht klingelt.

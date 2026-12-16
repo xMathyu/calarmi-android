@@ -1,4 +1,3 @@
-Flexões e agachamentos:
-• Novos desafios para levantar: "Flexões" e "Agachamentos".
-• Nas flexões, apoie o celular em pé no chão, virado para você: a câmera conta cada flexão. Nada é gravado e nada sai do celular. Se preferir não usar a câmera, elas são contadas com a tela.
-• Nos agachamentos, o celular fica na mão e o sensor de movimento conta cada um.
+Horários extras e diagnóstico:
+• Corrigido: um horário extra recém-adicionado já toca no mesmo dia. Antes ele começava no dia seguinte, então um horário de hoje não tocava.
+• Novo em Ajustes › Diagnóstico: um registro de quando cada alarme é programado e toca, para enviar se algum não tocar.

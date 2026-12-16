@@ -1,4 +1,3 @@
-Flexiones y sentadillas:
-• Nuevos retos para levantarte: «Flexiones» y «Sentadillas».
-• En las flexiones, apoya el teléfono de pie en el suelo, mirando hacia ti: la cámara cuenta cada flexión. No se graba nada y nada sale del teléfono. Si prefieres no usar la cámara, se cuentan con la pantalla.
-• En las sentadillas, el teléfono va en la mano y el sensor de movimiento cuenta cada una.
+Horarios extra y diagnóstico:
+• Arreglado: un horario extra recién agregado ya suena el mismo día. Antes empezaba al día siguiente, así que con una hora de hoy no sonaba.
+• Nuevo en Ajustes › Diagnóstico: un registro de cuándo se programa y suena cada alarma, para enviarlo si alguna no suena.

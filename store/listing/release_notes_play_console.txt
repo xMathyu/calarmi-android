@@ -1,24 +1,20 @@
 <es-419>
-Flexiones y sentadillas:
-• Nuevos retos para levantarte: «Flexiones» y «Sentadillas».
-• En las flexiones, apoya el teléfono de pie en el suelo, mirando hacia ti: la cámara cuenta cada flexión. No se graba nada y nada sale del teléfono. Si prefieres no usar la cámara, se cuentan con la pantalla.
-• En las sentadillas, el teléfono va en la mano y el sensor de movimiento cuenta cada una.
+Horarios extra y diagnóstico:
+• Arreglado: un horario extra recién agregado ya suena el mismo día. Antes empezaba al día siguiente, así que con una hora de hoy no sonaba.
+• Nuevo en Ajustes › Diagnóstico: un registro de cuándo se programa y suena cada alarma, para enviarlo si alguna no suena.
 </es-419>
 <en-US>
-Push-ups and squats:
-• New get-up challenges: "Push-ups" and "Squats".
-• For push-ups, stand the phone up on the floor, facing you: the camera counts each push-up. Nothing is recorded and nothing leaves your phone. If you'd rather not use the camera, they're counted with the screen.
-• For squats, hold the phone in your hand and the motion sensor counts each one.
+Extra times and diagnostics:
+• Fixed: a newly added extra time now rings the same day. It used to start the next day, so a time set for today didn't ring.
+• New in Settings › Diagnostics: a log of when each alarm is scheduled and rings, to send us if one doesn't ring.
 </en-US>
 <pt-BR>
-Flexões e agachamentos:
-• Novos desafios para levantar: "Flexões" e "Agachamentos".
-• Nas flexões, apoie o celular em pé no chão, virado para você: a câmera conta cada flexão. Nada é gravado e nada sai do celular. Se preferir não usar a câmera, elas são contadas com a tela.
-• Nos agachamentos, o celular fica na mão e o sensor de movimento conta cada um.
+Horários extras e diagnóstico:
+• Corrigido: um horário extra recém-adicionado já toca no mesmo dia. Antes ele começava no dia seguinte, então um horário de hoje não tocava.
+• Novo em Ajustes › Diagnóstico: um registro de quando cada alarme é programado e toca, para enviar se algum não tocar.
 </pt-BR>
 <de-DE>
-Liegestütze und Kniebeugen:
-• Neue Aufsteh-Aufgaben: „Liegestütze" und „Kniebeugen".
-• Bei Liegestützen stellst du das Telefon aufrecht auf den Boden, zu dir gerichtet: Die Kamera zählt jeden Liegestütz. Nichts wird aufgenommen und nichts verlässt dein Telefon. Wenn du die Kamera lieber nicht nutzt, wird mit dem Bildschirm gezählt.
-• Bei Kniebeugen hältst du das Telefon in der Hand und der Bewegungssensor zählt jede einzelne.
+Zusätzliche Zeiten und Diagnose:
+• Behoben: Eine neu hinzugefügte zusätzliche Zeit klingelt jetzt noch am selben Tag. Vorher begann sie erst am nächsten Tag, sodass eine Zeit für heute nicht klingelte.
+• Neu unter „Settings › Diagnostics": ein Protokoll, wann jeder Wecker geplant wird und klingelt, zum Senden, falls einer nicht klingelt.
 </de-DE>
