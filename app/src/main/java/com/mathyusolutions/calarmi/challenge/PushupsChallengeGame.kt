@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,6 +57,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.model.WakeChallenge
+import com.mathyusolutions.calarmi.ui.components.ExerciseIcons
 import com.mathyusolutions.calarmi.ui.theme.DS
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -412,7 +411,7 @@ private fun PushupsSensorGame(
                 modifier = Modifier.heightIn(min = 40.dp),
             )
             CounterRing(
-                icon = Icons.Filled.FitnessCenter,
+                icon = ExerciseIcons.Pushup,
                 count = reps,
                 required = required,
                 unit = stringResource(R.string.challenges_pushups_unit),

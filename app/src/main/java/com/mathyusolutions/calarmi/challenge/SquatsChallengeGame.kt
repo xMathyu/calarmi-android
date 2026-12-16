@@ -4,8 +4,6 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.model.WakeChallenge
+import com.mathyusolutions.calarmi.ui.components.ExerciseIcons
 import com.mathyusolutions.calarmi.ui.theme.DS
 
 /**
@@ -58,7 +57,7 @@ fun SquatsChallengeGame(difficulty: WakeChallenge.Difficulty, onSolved: () -> Un
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.lg)) {
         GameCaption(stringResource(R.string.challenges_squats_title))
         CounterRing(
-            icon = Icons.Filled.AccessibilityNew,
+            icon = ExerciseIcons.Squat,
             count = squats,
             required = required,
             unit = stringResource(R.string.challenges_squats_unit),

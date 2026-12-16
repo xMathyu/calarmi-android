@@ -95,8 +95,9 @@ object SymbolIcons {
         "circle.dotted.and.circle" to Icons.Filled.Adjust,
         "scope" to Icons.Filled.GpsFixed,
         "qrcode.viewfinder" to Icons.Filled.QrCodeScanner,
-        "figure.core.training" to Icons.Filled.FitnessCenter,
-        "figure.strengthtraining.functional" to Icons.Filled.AccessibilityNew,
+        // Flexiones y sentadillas: figuras propias, como en iOS.
+        "figure.core.training" to ExerciseIcons.Pushup,
+        "figure.strengthtraining.functional" to ExerciseIcons.Squat,
         "puzzlepiece.extension.fill" to Icons.Filled.Extension,
         "repeat" to Icons.Filled.Repeat,
         "gearshape" to Icons.Filled.Settings,
