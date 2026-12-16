@@ -4,7 +4,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import com.mathyusolutions.calarmi.CalarmiApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Fallo al atender la alarma", e)
+                Diagnostics.log(TAG, "Fallo al atender la alarma (${intent.action?.substringAfterLast('.')})", e)
                 runCatching { container.planner.reschedule() }
             } finally {
                 pending.finish()
@@ -47,15 +47,28 @@ class AlarmReceiver : BroadcastReceiver() {
         val handled = state.lastHandledAt.takeIf { it <= now + EARLY_SLACK } ?: now - 1
         val from = maxOf(handled, now - LATE_LIMIT)
         val to = now + EARLY_SLACK
+        val scheduled = state.scheduledFor
+        // Lo que se queda sin sonar por llegar tarde, que el registro lo diga.
+        if (from > handled) {
+            val missed = container.planner.firesBetween(maxOf(handled, now - MISSED_LOOKBACK), from)
+            if (missed.isNotEmpty()) {
+                Diagnostics.log(TAG, "No sonaron por llegar más de 10 min tarde: " + missed.joinToString { "«${it.title}» ${Diagnostics.at(it.fireAt)}" })
+            }
+        }
         val due = container.planner.firesBetween(from, to)
         state.lastHandledAt = to
         state.removeSnoozes(due.filter { it.isSnooze }.map { it.key }.toSet())
         AlarmNotifications.cancelUpcoming(context)
         // Varios avisos de la misma alarma a la vez suenan una sola vez.
         val unique = due.distinctBy { it.sourceId }
+        val late = if (scheduled > 0 && now - scheduled > LATE_NOTE) {
+            " (era para las ${Diagnostics.at(scheduled)}: ${(now - scheduled) / 60_000} min tarde)"
+        } else ""
         if (unique.isNotEmpty()) {
-            Log.i(TAG, "Suenan ${unique.size}: ${unique.joinToString { it.title }}")
+            Diagnostics.log(TAG, "Suena: " + unique.joinToString { "«${it.title}»" } + late)
             RingService.ring(context, unique)
+        } else {
+            Diagnostics.log(TAG, "Disparo sin nada que sonar$late")
         }
         container.planner.reschedule()
     }
@@ -68,6 +81,10 @@ class AlarmReceiver : BroadcastReceiver() {
         const val EXTRA_KEY = "key"
         private const val LATE_LIMIT = 10L * 60 * 1000
         private const val EARLY_SLACK = 1_500L
+        /** Desde cuánto atrás se buscan las que no sonaron por llegar tarde (solo para el registro). */
+        private const val MISSED_LOOKBACK = 24L * 3600 * 1000
+        /** A partir de cuánto retraso el registro lo menciona. */
+        private const val LATE_NOTE = 60_000L
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -99,6 +116,15 @@ class SystemEventsReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 when (intent.action) {
+                    Intent.ACTION_BOOT_COMPLETED -> "Teléfono reiniciado (desbloqueado)"
+                    Intent.ACTION_LOCKED_BOOT_COMPLETED -> "Teléfono reiniciado"
+                    Intent.ACTION_TIME_CHANGED -> "Cambió la hora del teléfono"
+                    Intent.ACTION_TIMEZONE_CHANGED -> "Cambió la zona horaria"
+                    Intent.ACTION_MY_PACKAGE_REPLACED -> "App actualizada"
+                    "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" -> "Cambió el permiso de alarmas exactas"
+                    else -> null
+                }?.let { Diagnostics.log(SYSTEM_TAG, it) }
+                when (intent.action) {
                     Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_LOCKED_BOOT_COMPLETED -> {
                         // Lo que debía sonar con el teléfono apagado no suena todo junto al
                         // encender. Y si el reloj volvió atrás, lo atendido «en el futuro» se olvida.
@@ -118,3 +144,5 @@ class SystemEventsReceiver : BroadcastReceiver() {
         }
     }
 }
+
+private const val SYSTEM_TAG = "SystemEvents"

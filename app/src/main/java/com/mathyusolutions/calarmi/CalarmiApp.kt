@@ -36,6 +36,7 @@ class CalarmiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.mathyusolutions.calarmi.data.Diagnostics.init(container.storage)
         AlarmNotifications.createChannels(this)
         ShareNotifications.createChannels(this)
         container.start()

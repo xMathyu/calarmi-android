@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -298,6 +299,17 @@ fun SettingsScreen() {
                         onClick = { context.startActivity(AlarmPermissions.settingsIntent(context, item)) },
                     )
                 }
+            }
+
+            // Diagnóstico
+            SectionCard(footer = stringResource(R.string.settings_diagnostics_footer)) {
+                SettingRow(
+                    title = stringResource(R.string.settings_diagnostics),
+                    icon = Icons.Filled.MonitorHeart,
+                    showChevron = true,
+                    divider = false,
+                    onClick = { navigator.openDiagnostics() },
+                )
             }
 
             // Acerca de

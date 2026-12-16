@@ -1,6 +1,6 @@
 package com.mathyusolutions.calarmi.sharing
 
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -43,7 +43,7 @@ class DelegationService(private val container: AppContainer, private val sharing
         ensureDelegationDoc(uid, name)
         profile.setDelegationEnabled(true)
         // Sin red a medias: lo que falte se sube la próxima vez que la app vuelva a la vista.
-        runCatching { mirrorAll(uid) }.onFailure { Log.w(TAG, "Espejo inicial incompleto", it) }
+        runCatching { mirrorAll(uid) }.onFailure { Diagnostics.log(TAG, "Espejo inicial incompleto", it) }
         sharing.onForeground()
     }
 
@@ -164,14 +164,14 @@ class DelegationService(private val container: AppContainer, private val sharing
     /** Mientras la app está a la vista: espejo al día y lo que cambian las personas de confianza. */
     suspend fun whileForeground(uid: String) {
         if (!profile.delegationEnabled.value) return
-        runCatching { mirrorAll(uid) }.onFailure { Log.w(TAG, "Espejo incompleto", it) }
+        runCatching { mirrorAll(uid) }.onFailure { Diagnostics.log(TAG, "Espejo incompleto", it) }
         sharing.listen("delegation reminders") {
             Cloud.delegatedReminders(uid).snapshots().conflate().collect { snapshot ->
                 var changed = false
                 sharing.applyLock.withLock {
                     for (doc in snapshot.documents) {
                         changed = runCatching { applyHelperChange(doc, uid) }
-                            .onFailure { Log.w(TAG, "No se pudo aplicar ${doc.id}", it) }
+                            .onFailure { Diagnostics.log(TAG, "No se pudo aplicar ${doc.id}", it) }
                             .getOrDefault(false) || changed
                     }
                 }
@@ -224,7 +224,7 @@ class DelegationService(private val container: AppContainer, private val sharing
             ),
             // `photo`, si otra app la puso, no se toca.
             SetOptions.merge(),
-        ).addOnFailureListener { Log.w(TAG, "No se pudo subir ${reminder.id}", it) }
+        ).addOnFailureListener { Diagnostics.log(TAG, "No se pudo subir ${reminder.id}", it) }
     }
 
     /** El principal borró una alarma: borrado suave, para que les llegue a sus personas de confianza. */
@@ -243,7 +243,7 @@ class DelegationService(private val container: AppContainer, private val sharing
                 "updatedBy" to uid,
             ),
             SetOptions.merge(),
-        ).addOnFailureListener { Log.w(TAG, "No se pudo marcar $id como borrada", it) }
+        ).addOnFailureListener { Diagnostics.log(TAG, "No se pudo marcar $id como borrada", it) }
     }
 
     /** Un push de `delegationReminder` en el teléfono del principal: leer esa alarma y aplicarla. */
@@ -396,7 +396,7 @@ class DelegationService(private val container: AppContainer, private val sharing
                 "updatedBy" to uid,
             ),
             SetOptions.merge(),
-        ).addOnFailureListener { Log.w(TAG, "No se pudo guardar ${reminder.id} de $principal", it) }
+        ).addOnFailureListener { Diagnostics.log(TAG, "No se pudo guardar ${reminder.id} de $principal", it) }
     }
 
     /** Borrado suave: el teléfono del principal la borra y el documento queda marcado. */
@@ -410,7 +410,7 @@ class DelegationService(private val container: AppContainer, private val sharing
                 "updatedBy" to uid,
             ),
             SetOptions.merge(),
-        ).addOnFailureListener { Log.w(TAG, "No se pudo borrar $id de $principal", it) }
+        ).addOnFailureListener { Diagnostics.log(TAG, "No se pudo borrar $id de $principal", it) }
     }
 
     /** Dejar de administrar la lista de alguien. */

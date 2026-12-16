@@ -57,6 +57,7 @@ import com.mathyusolutions.calarmi.ui.navigation.CategoriesRoute
 import com.mathyusolutions.calarmi.ui.navigation.ChallengePracticeRoute
 import com.mathyusolutions.calarmi.ui.navigation.CountdownDetailRoute
 import com.mathyusolutions.calarmi.ui.navigation.CountdownEditorRoute
+import com.mathyusolutions.calarmi.ui.navigation.DiagnosticsRoute
 import com.mathyusolutions.calarmi.ui.navigation.HomeRoute
 import com.mathyusolutions.calarmi.ui.navigation.HomeTab
 import com.mathyusolutions.calarmi.ui.navigation.LocalAppNavigator
@@ -68,6 +69,7 @@ import com.mathyusolutions.calarmi.ui.navigation.TrustedPeopleRoute
 import com.mathyusolutions.calarmi.ui.plus.AppIconsScreen
 import com.mathyusolutions.calarmi.ui.plus.PaywallScreen
 import com.mathyusolutions.calarmi.ui.settings.CategoryManagementScreen
+import com.mathyusolutions.calarmi.ui.settings.DiagnosticsScreen
 import com.mathyusolutions.calarmi.ui.theme.CalarmiTheme
 import kotlinx.coroutines.launch
 
@@ -228,6 +230,7 @@ class MainActivity : AppCompatActivity() {
         override fun openCategories() = nav.navigate(CategoriesRoute)
         override fun openCalendarSelection() = nav.navigate(CalendarSelectionRoute)
         override fun openAppIcons() = nav.navigate(AppIconsRoute)
+        override fun openDiagnostics() = nav.navigate(DiagnosticsRoute)
         override fun practiceChallenge(challenge: WakeChallenge, title: String) = nav.navigate(
             ChallengePracticeRoute(AppJson.encodeToString(WakeChallenge.serializer(), challenge), title),
         )
@@ -289,6 +292,7 @@ private fun AppNavHost(nav: NavHostController, tab: HomeTab, onTab: (HomeTab) ->
         composable<CategoriesRoute> { CategoryManagementScreen(onBack = { nav.popBackStack() }) }
         composable<CalendarSelectionRoute> { CalendarSelectionScreen(onBack = { nav.popBackStack() }) }
         composable<AppIconsRoute> { AppIconsScreen(onBack = { nav.popBackStack() }) }
+        composable<DiagnosticsRoute> { DiagnosticsScreen(onBack = { nav.popBackStack() }) }
         composable<TrustedPeopleRoute> { TrustedPeopleScreen(onBack = { nav.popBackStack() }) }
         composable<ManagedListsRoute> { ManagedListsScreen(onBack = { nav.popBackStack() }) }
         composable<PrincipalRoute> {

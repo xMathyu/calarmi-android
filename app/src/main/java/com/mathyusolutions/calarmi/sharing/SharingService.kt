@@ -1,6 +1,6 @@
 package com.mathyusolutions.calarmi.sharing
 
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentSnapshot
@@ -157,7 +157,7 @@ class SharingService(private val container: AppContainer) {
         val uid = uid ?: return
         uploadedProfile = null
         scope.launch {
-            runCatching { uploadProfile(uid) }.onFailure { Log.w(TAG, "No se pudo subir el perfil", it) }
+            runCatching { uploadProfile(uid) }.onFailure { Diagnostics.log(TAG, "No se pudo subir el perfil", it) }
             registerPushToken()
         }
         if (isForeground) startListening()
@@ -176,7 +176,7 @@ class SharingService(private val container: AppContainer) {
             withTimeoutOrNull(5_000) {
                 runCatching {
                     Cloud.user(uid).update(FieldPath.of("tokens", token), FieldValue.delete(), FieldPath.of("updatedAt"), FieldValue.serverTimestamp()).await()
-                }.onFailure { Log.w(TAG, "No se pudo quitar el token de push", it) }
+                }.onFailure { Diagnostics.log(TAG, "No se pudo quitar el token de push", it) }
             }
         }
         forgetSession()
@@ -262,7 +262,7 @@ class SharingService(private val container: AppContainer) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "No se pudo registrar el token de push", e)
+            Diagnostics.log(TAG, "No se pudo registrar el token de push", e)
         }
     }
 
@@ -320,7 +320,7 @@ class SharingService(private val container: AppContainer) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Listener de $what cayó; se reintenta en ${wait / 1000} s", e)
+                Diagnostics.log(TAG, "Listener de $what cayó; se reintenta en ${wait / 1000} s", e)
                 delay(wait)
                 wait = (wait * 2).coerceAtMost(5 * 60_000L)
             }
@@ -575,7 +575,7 @@ class SharingService(private val container: AppContainer) {
         } catch (e: FirebaseFirestoreException) {
             // El share ya no existe (se dejó de compartir desde otro lado): queda como propia.
             if (e.code == FirebaseFirestoreException.Code.NOT_FOUND) markUnshared(content.kind, content.id)
-            else Log.w(TAG, "No se pudo subir el cambio de ${content.id}", e)
+            else Diagnostics.log(TAG, "No se pudo subir el cambio de ${content.id}", e)
         }
     }
 
@@ -602,7 +602,7 @@ class SharingService(private val container: AppContainer) {
         try {
             batch.commit().await()
         } catch (e: FirebaseFirestoreException) {
-            Log.w(TAG, "No se pudo dejar de compartir $id", e)
+            Diagnostics.log(TAG, "No se pudo dejar de compartir $id", e)
             // Sin la invitación (borrada a mano, o de otro dueño): al menos el share.
             if (token != null && e.isDenied()) runCatching {
                 Cloud.firestore().batch().delete(Cloud.sharePhoto(id)).delete(Cloud.share(id)).commit().await()
@@ -750,7 +750,7 @@ class SharingService(private val container: AppContainer) {
             ).await()
         } catch (e: FirebaseFirestoreException) {
             // Ya no estaba (el dueño la borró o lo quitó antes): nada que hacer.
-            if (!e.isDenied()) Log.w(TAG, "No se pudo salir de $shareId", e)
+            if (!e.isDenied()) Diagnostics.log(TAG, "No se pudo salir de $shareId", e)
         }
     }
 
@@ -772,7 +772,7 @@ class SharingService(private val container: AppContainer) {
                     continue
                 }
                 changed = runCatching { applyReceived(doc, notify = true) }
-                    .onFailure { Log.w(TAG, "No se pudo aplicar ${doc.id}", it) }
+                    .onFailure { Diagnostics.log(TAG, "No se pudo aplicar ${doc.id}", it) }
                     .getOrDefault(false) || changed
             }
             if (fromServer) {
@@ -898,7 +898,7 @@ class SharingService(private val container: AppContainer) {
         }
         if (localPath != null && localRevision == revision) return localPath to revision
         val bytes = runCatching { Cloud.sharePhoto(id).get().await().getBlob("jpeg")?.toBytes() }
-            .onFailure { Log.w(TAG, "No se pudo bajar la foto de $id", it) }
+            .onFailure { Diagnostics.log(TAG, "No se pudo bajar la foto de $id", it) }
             .getOrNull() ?: return localPath to localRevision
         val saved = container.photos.save(bytes) ?: return localPath to localRevision
         localPath?.let(container.photos::delete)
@@ -1022,7 +1022,7 @@ class SharingService(private val container: AppContainer) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "No se pudo cambiar el nombre en todos lados", e)
+                Diagnostics.log(TAG, "No se pudo cambiar el nombre en todos lados", e)
             }
         }
     }

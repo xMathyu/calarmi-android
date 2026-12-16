@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.data.ImportedTonesStore
 import com.mathyusolutions.calarmi.model.AlarmTone
@@ -50,12 +50,13 @@ class TonePlayer(private val context: Context, private val importedTones: Import
                     prepare()
                     start()
                 }
-            }.onFailure { Log.w(TAG, "No se pudo reproducir $uri", it) }.getOrNull()
+            }.onFailure { Diagnostics.log(TAG, "No se pudo reproducir $uri", it) }.getOrNull()
             if (started != null) {
                 player = started
                 return
             }
         }
+        Diagnostics.log(TAG, "Ningún tono se pudo reproducir: la alarma suena sin sonido")
     }
 
     /** Vista previa en el selector: una vez, sin bucle. */

@@ -287,6 +287,14 @@ settings_meeting_links	Join button for Teams, Zoom and Meet	Botón para unirte e
 settings_calendar_footer	When on, Calarmi reads the events in your phone's calendar and gives each one an alarm at the default alert time. Each event can change its own from the Calendar tab.\n\n"Only events I'm attending" leaves without an alarm the ones you declined and the ones that belong to someone else, such as those on a shared calendar.	Cuando esté activo, Calarmi leerá los eventos del calendario de tu teléfono y le programará una alarma a cada uno con el aviso por defecto. Cada evento puede cambiar el suyo desde la pestaña Calendario.\n\n"Solo eventos a los que asisto" deja sin alarma los que rechazaste y los que son de otra persona, como los de un calendario compartido.	Quando estiver ativado, o Calarmi lê os eventos do calendário do seu celular e programa um alarme para cada um com a antecedência padrão. Cada evento pode mudar isso na aba Calendário.\n\n"Só eventos dos quais participo" deixa sem alarme os que você recusou e os que são de outra pessoa, como os de um calendário compartilhado.
 settings_permissions	Permissions	Permisos	Permissões
 settings_permissions_footer	What Calarmi needs so an alarm rings on time and over the lock screen. Tap one to open its setting.	Lo que necesita Calarmi para que una alarma suene a su hora y sobre la pantalla bloqueada. Toca uno para abrir su ajuste.	O que o Calarmi precisa para que um alarme toque na hora e sobre a tela bloqueada. Toque em um para abrir o ajuste.
+settings_diagnostics	Diagnostics	Diagnóstico	Diagnóstico
+settings_diagnostics_footer	If an alarm doesn't ring, send this log so we can see what happened.	Si una alarma no suena, envía este registro para ver qué pasó.	Se um alarme não tocar, envie este registro para vermos o que aconteceu.
+diagnostics_empty	No events yet. They show up here as your alarms are scheduled and ring.	Sin eventos todavía. Aparecen aquí a medida que tus alarmas se programan y suenan.	Nenhum evento ainda. Eles aparecem aqui conforme seus alarmes são programados e tocam.
+diagnostics_footer	Oldest at the top, newest at the bottom. It stays on this phone until you share it.	De arriba (más antiguo) a abajo (más reciente). Se queda en este teléfono hasta que lo compartas.	De cima (mais antigo) para baixo (mais recente). Fica neste telefone até você compartilhar.
+diagnostics_share	Share log	Compartir registro	Compartilhar registro
+diagnostics_copy	Copy	Copiar	Copiar
+diagnostics_copied	Copied	Copiado	Copiado
+diagnostics_clear	Clear log	Borrar registro	Apagar registro
 settings_about	About	Acerca de	Sobre
 settings_about_footer	Calarmi is an alarm app for personal events: birthdays, anniversaries, reminders, and more.	Calarmi es una app de alarmas para eventos personales: cumpleaños, aniversarios, recordatorios y más.	O Calarmi é um app de alarmes para eventos pessoais: aniversários, datas especiais, lembretes e mais.
 settings_version	Version	Versión	Versão

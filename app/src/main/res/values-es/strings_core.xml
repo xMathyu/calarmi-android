@@ -317,6 +317,14 @@
     <string name="settings_calendar_footer">Cuando esté activo, Calarmi leerá los eventos del calendario de tu teléfono y le programará una alarma a cada uno con el aviso por defecto. Cada evento puede cambiar el suyo desde la pestaña Calendario.\n\n\"Solo eventos a los que asisto\" deja sin alarma los que rechazaste y los que son de otra persona, como los de un calendario compartido.</string>
     <string name="settings_permissions">Permisos</string>
     <string name="settings_permissions_footer">Lo que necesita Calarmi para que una alarma suene a su hora y sobre la pantalla bloqueada. Toca uno para abrir su ajuste.</string>
+    <string name="settings_diagnostics">Diagnóstico</string>
+    <string name="settings_diagnostics_footer">Si una alarma no suena, envía este registro para ver qué pasó.</string>
+    <string name="diagnostics_empty">Sin eventos todavía. Aparecen aquí a medida que tus alarmas se programan y suenan.</string>
+    <string name="diagnostics_footer">De arriba (más antiguo) a abajo (más reciente). Se queda en este teléfono hasta que lo compartas.</string>
+    <string name="diagnostics_share">Compartir registro</string>
+    <string name="diagnostics_copy">Copiar</string>
+    <string name="diagnostics_copied">Copiado</string>
+    <string name="diagnostics_clear">Borrar registro</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_about_footer">Calarmi es una app de alarmas para eventos personales: cumpleaños, aniversarios, recordatorios y más.</string>
     <string name="settings_version">Versión</string>

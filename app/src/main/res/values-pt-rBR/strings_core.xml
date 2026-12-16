@@ -317,6 +317,14 @@
     <string name="settings_calendar_footer">Quando estiver ativado, o Calarmi lê os eventos do calendário do seu celular e programa um alarme para cada um com a antecedência padrão. Cada evento pode mudar isso na aba Calendário.\n\n\"Só eventos dos quais participo\" deixa sem alarme os que você recusou e os que são de outra pessoa, como os de um calendário compartilhado.</string>
     <string name="settings_permissions">Permissões</string>
     <string name="settings_permissions_footer">O que o Calarmi precisa para que um alarme toque na hora e sobre a tela bloqueada. Toque em um para abrir o ajuste.</string>
+    <string name="settings_diagnostics">Diagnóstico</string>
+    <string name="settings_diagnostics_footer">Se um alarme não tocar, envie este registro para vermos o que aconteceu.</string>
+    <string name="diagnostics_empty">Nenhum evento ainda. Eles aparecem aqui conforme seus alarmes são programados e tocam.</string>
+    <string name="diagnostics_footer">De cima (mais antigo) para baixo (mais recente). Fica neste telefone até você compartilhar.</string>
+    <string name="diagnostics_share">Compartilhar registro</string>
+    <string name="diagnostics_copy">Copiar</string>
+    <string name="diagnostics_copied">Copiado</string>
+    <string name="diagnostics_clear">Apagar registro</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_about_footer">O Calarmi é um app de alarmes para eventos pessoais: aniversários, datas especiais, lembretes e mais.</string>
     <string name="settings_version">Versão</string>

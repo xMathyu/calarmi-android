@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import com.mathyusolutions.calarmi.MainActivity
 import com.mathyusolutions.calarmi.calendar.CalendarAlarmEvent
 import com.mathyusolutions.calarmi.calendar.CalendarAlarmSource
@@ -117,8 +117,8 @@ class AlarmPlanner(
         alarmManager.cancel(preIntent)
         if (next == null) {
             alarmManager.cancel(fireIntent)
+            if (state.scheduledFor != 0L) Diagnostics.log(TAG, "Sin alarmas por delante")
             state.scheduledFor = 0L
-            Log.i(TAG, "Sin alarmas por delante")
             return@withLock
         }
         val show = PendingIntent.getActivity(
@@ -126,11 +126,17 @@ class AlarmPlanner(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         try {
-            if (canScheduleExact()) {
+            val exact = canScheduleExact()
+            if (exact) {
                 alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(next.fireAt, show), fireIntent)
             } else {
                 // Sin permiso de alarmas exactas (solo Android 12 si lo revocan): lo mejor posible.
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.fireAt, fireIntent)
+            }
+            // Se reprograma con cada cambio: solo se anota cuando la hora cambia.
+            if (next.fireAt != state.scheduledFor) {
+                val inexact = if (exact) "" else " (sin permiso de alarmas exactas: puede llegar tarde)"
+                Diagnostics.log(TAG, "Próxima: «${next.title}» el ${Diagnostics.at(next.fireAt)}$inexact")
             }
             state.scheduledFor = next.fireAt
             val countdown = settings.current.countdown
@@ -138,9 +144,8 @@ class AlarmPlanner(
             if (countdown.millis > 0 && preAt > now && canScheduleExact()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, preAt, preIntent)
             }
-            Log.i(TAG, "Próxima alarma: ${next.title} a las ${java.util.Date(next.fireAt)}")
         } catch (e: SecurityException) {
-            Log.e(TAG, "No se pudo programar la alarma", e)
+            Diagnostics.log(TAG, "No se pudo programar «${next.title}» (${Diagnostics.at(next.fireAt)})", e)
         }
     }
 
@@ -148,7 +153,7 @@ class AlarmPlanner(
         if (!settings.current.calendarAlarmsEnabled) return emptyList()
         // Un aviso puede llegar hasta una semana antes del evento.
         return runCatching { calendar.alarmEvents(from, to + MAX_LEAD) }
-            .onFailure { Log.w(TAG, "No se pudo leer el calendario", it) }
+            .onFailure { Diagnostics.log(TAG, "No se pudo leer el calendario", it) }
             .getOrDefault(emptyList())
     }
 

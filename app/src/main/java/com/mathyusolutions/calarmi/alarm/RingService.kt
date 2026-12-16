@@ -10,7 +10,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.mathyusolutions.calarmi.CalarmiApp
@@ -89,7 +89,7 @@ class RingService : Service() {
             try {
                 ServiceCompat.startForeground(this, AlarmNotifications.ID_RINGING, notification, type)
             } catch (e: Exception) {
-                Log.e(TAG, "No se pudo pasar a primer plano", e)
+                Diagnostics.log(TAG, "No se pudo pasar a primer plano", e)
             }
         }
         if (playingKey != current.key) {
@@ -112,6 +112,7 @@ class RingService : Service() {
     private fun stopItem(key: String) {
         val item = RingingState.queue.value.firstOrNull { it.key == key } ?: return
         val container = CalarmiApp.container(this)
+        Diagnostics.log(TAG, "«${item.title}» detenida")
         // «Detener» calla todo lo de la misma alarma: lo que suena y lo pospuesto.
         container.alarmState.clearSnoozes(item.sourceId)
         RingingState.set(RingingState.queue.value.filter { it.sourceId != item.sourceId })
@@ -124,6 +125,7 @@ class RingService : Service() {
         val container = CalarmiApp.container(this)
         val at = System.currentTimeMillis() + container.settings.current.snooze.millis
         container.alarmState.addSnooze(item, at)
+        Diagnostics.log(TAG, "«${item.title}» pospuesta hasta las ${Diagnostics.at(at)}")
         RingingState.set(RingingState.queue.value.filter { it.sourceId != item.sourceId })
         if (playingKey == key) playingKey = null
         scope.launch(Dispatchers.Default) { container.planner.reschedule() }
@@ -146,6 +148,7 @@ class RingService : Service() {
 
     private fun onTimeout() {
         val current = RingingState.current ?: return
+        Diagnostics.log(TAG, "«${current.title}» se calló sola: nadie la detuvo")
         AlarmNotifications.showMissed(this, current)
         RingingState.set(RingingState.queue.value.filter { it.sourceId != current.sourceId })
         playingKey = null
@@ -201,7 +204,7 @@ class RingService : Service() {
             try {
                 ContextCompat.startForegroundService(context, intent)
             } catch (e: Exception) {
-                Log.e(TAG, "No se pudo arrancar el servicio de alarma", e)
+                Diagnostics.log(TAG, "No se pudo arrancar el servicio de alarma: sale solo la notificación", e)
                 items.forEach { AlarmNotifications.showFallback(context, it) }
             }
         }

@@ -1,7 +1,7 @@
 package com.mathyusolutions.calarmi.sharing
 
 import android.content.Context
-import android.util.Log
+import com.mathyusolutions.calarmi.data.Diagnostics
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -56,7 +56,7 @@ class ShareSyncWorker(context: Context, params: WorkerParameters) : CoroutineWor
             container.sharing.handlePush(data)
             Result.success()
         } catch (e: Exception) {
-            Log.w(TAG, "No se pudo aplicar el push $data", e)
+            Diagnostics.log(TAG, "No se pudo aplicar el push $data", e)
             // Sin red un momento: se reintenta (y si no, el listener lo pone al día al abrir la app).
             if (runAttemptCount < 4) Result.retry() else Result.failure()
         }

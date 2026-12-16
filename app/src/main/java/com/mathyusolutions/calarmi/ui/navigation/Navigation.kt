@@ -24,6 +24,7 @@ import kotlinx.serialization.Serializable
 @Serializable object CategoriesRoute
 @Serializable object CalendarSelectionRoute
 @Serializable object AppIconsRoute
+@Serializable object DiagnosticsRoute
 @Serializable data class ChallengePracticeRoute(val challengeJson: String, val title: String)
 @Serializable object TrustedPeopleRoute
 @Serializable object ManagedListsRoute
@@ -51,6 +52,8 @@ interface AppNavigator {
     fun openCategories()
     fun openCalendarSelection()
     fun openAppIcons()
+    /** Ajustes › Diagnóstico. */
+    fun openDiagnostics()
     fun practiceChallenge(challenge: WakeChallenge, title: String)
     /** Ajustes › Personas de confianza. */
     fun openTrustedPeople()
