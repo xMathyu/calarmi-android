@@ -20,6 +20,7 @@ import com.mathyusolutions.calarmi.data.ImportedTonesStore
 import com.mathyusolutions.calarmi.data.PhotoStore
 import com.mathyusolutions.calarmi.data.ReminderRepository
 import com.mathyusolutions.calarmi.data.SettingsStore
+import com.mathyusolutions.calarmi.engagement.EngagementNotifier
 import com.mathyusolutions.calarmi.sharing.ShareNotifications
 import com.mathyusolutions.calarmi.sharing.SharingService
 import com.mathyusolutions.calarmi.widget.WidgetUpdater
@@ -39,6 +40,7 @@ class CalarmiApp : Application() {
         com.mathyusolutions.calarmi.data.Diagnostics.init(container.storage)
         AlarmNotifications.createChannels(this)
         ShareNotifications.createChannels(this)
+        EngagementNotifier.createChannel(this)
         container.start()
     }
 
@@ -111,11 +113,27 @@ class AppContainer(val app: Application) {
             // llegan los push. El observador se registra en el hilo principal.
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-                    override fun onStart(owner: LifecycleOwner) = sharing.onForeground()
-                    override fun onStop(owner: LifecycleOwner) = sharing.onBackground()
+                    override fun onStart(owner: LifecycleOwner) {
+                        sharing.onForeground()
+                        onEngagement()
+                    }
+
+                    override fun onStop(owner: LifecycleOwner) {
+                        sharing.onBackground()
+                        onEngagement()
+                    }
                 })
             }
         }
+    }
+
+    /**
+     * La app se abrió o se cerró: los avisos de «Eventos próximos y consejos»
+     * vuelven a contar desde ahora (solo llegan tras unos días sin abrirla).
+     */
+    private fun onEngagement() {
+        EngagementNotifier.markActive(app)
+        scope.launch { runCatching { EngagementNotifier.reschedule(app) } }
     }
 
     suspend fun onDataChanged() {

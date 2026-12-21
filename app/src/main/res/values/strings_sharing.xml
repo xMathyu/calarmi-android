@@ -69,7 +69,7 @@
     <string name="sharing_sync_channel">Sync</string>
     <string name="sharing_syncing">Updating shared items…</string>
     <string name="sharing_delegation_section">Delegation</string>
-    <string name="sharing_delegation_footer">Let trusted helpers manage your alarms, or manage the alarms of someone who invited you.</string>
+    <string name="sharing_delegation_footer">Who can manage your alarms, and whose alarms you manage.</string>
     <string name="sharing_trusted_people">Trusted helpers</string>
     <string name="sharing_managed_lists">Lists I manage</string>
     <string name="sharing_allow_trusted">Allow trusted helpers</string>

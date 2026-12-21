@@ -35,6 +35,8 @@ data class Settings(
     val accentColorHex: String? = null,
     /** Vibrar mientras suena. */
     val vibrate: Boolean = true,
+    /** Avisos de eventos próximos e ideas, solo tras unos días sin abrir la app. */
+    val engagementNotificationsEnabled: Boolean = true,
 ) {
     companion object {
         /** Presets de color, el primero es el de la app. */
@@ -73,6 +75,7 @@ class SettingsStore(storage: Context) {
         appearance = AppearanceMode.fromRaw(prefs.getInt(K.APPEARANCE, 0)),
         accentColorHex = prefs.getString(K.ACCENT, null),
         vibrate = prefs.getBoolean(K.VIBRATE, true),
+        engagementNotificationsEnabled = prefs.getBoolean(K.ENGAGEMENT, true),
     )
 
     private fun write(s: Settings) {
@@ -90,6 +93,7 @@ class SettingsStore(storage: Context) {
             putInt(K.APPEARANCE, s.appearance.raw)
             if (s.accentColorHex == null) remove(K.ACCENT) else putString(K.ACCENT, s.accentColorHex)
             putBoolean(K.VIBRATE, s.vibrate)
+            putBoolean(K.ENGAGEMENT, s.engagementNotificationsEnabled)
         }.apply()
     }
 
@@ -107,5 +111,6 @@ class SettingsStore(storage: Context) {
         const val APPEARANCE = "settings.appearance"
         const val ACCENT = "settings.accentColorHex"
         const val VIBRATE = "settings.vibrate"
+        const val ENGAGEMENT = "settings.engagementNotificationsEnabled"
     }
 }

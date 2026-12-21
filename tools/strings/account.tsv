@@ -30,7 +30,7 @@ auth_error_too_many	Too many attempts. Wait a moment and try again.	Demasiados i
 auth_error_no_google_account	There's no Google account on this phone. Add one in the phone's Settings › Accounts, or use your email.	No hay ninguna cuenta de Google en este teléfono. Agrega una en Ajustes del teléfono › Cuentas, o usa tu correo.	Não há nenhuma conta do Google neste celular. Adicione uma em Configurações do celular › Contas, ou use seu e-mail.
 auth_error_google_unavailable	Signing in with Google isn't available on this phone. Use your email and a password.	Iniciar sesión con Google no está disponible en este teléfono. Usa tu correo y una contraseña.	Entrar com o Google não está disponível neste celular. Use seu e-mail e uma senha.
 account_section	Account	Cuenta	Conta
-account_footer	This is how the people you share alarms and countdowns with see you. Your email is never shown to anyone.	Así te ven las personas con las que compartes alarmas y cuentas regresivas. Tu correo no se muestra a nadie.	É assim que as pessoas com quem você compartilha alarmes e contagens regressivas te veem. Seu e-mail não é mostrado a ninguém.
+account_footer	This is how people who share alarms with you see you. Your email stays private.	Así te ven quienes comparten alarmas contigo. Tu correo no se muestra.	É assim que quem compartilha alarmes com você te vê. Seu e-mail não aparece.
 account_edit_name	Edit name	Editar nombre	Editar nome
 account_name_title	Your name	Tu nombre	Seu nome
 account_name_message	This is how the people you share alarms and countdowns with see you.	Así te ven las personas con las que compartes alarmas y cuentas regresivas.	É assim que as pessoas com quem você compartilha alarmes e contagens regressivas te veem.

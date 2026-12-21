@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.mathyusolutions.calarmi.CalarmiApp
+import com.mathyusolutions.calarmi.engagement.EngagementNotifier
 import java.util.concurrent.TimeUnit
 
 /**
@@ -22,6 +23,8 @@ class CalendarSyncWorker(context: Context, params: WorkerParameters) : Coroutine
         val container = CalarmiApp.container(applicationContext)
         container.calendar.notifyChanged()
         container.planner.reschedule()
+        // Un evento nuevo o movido cambia los avisos de la víspera.
+        runCatching { EngagementNotifier.reschedule(applicationContext) }
         if (tags.contains(TAG_OBSERVER)) enqueueObserver(applicationContext)
         return Result.success()
     }

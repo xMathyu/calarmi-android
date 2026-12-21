@@ -65,7 +65,7 @@ sharing_unknown_owner	The person who shared it	Quien te la compartió	Quem compa
 sharing_sync_channel	Sync	Sincronización	Sincronização
 sharing_syncing	Updating shared items…	Actualizando lo compartido…	Atualizando o que foi compartilhado…
 sharing_delegation_section	Delegation	Delegación	Delegação
-sharing_delegation_footer	Let trusted helpers manage your alarms, or manage the alarms of someone who invited you.	Deja que personas de confianza administren tus alarmas, o administra las de alguien que te invitó.	Deixe pessoas de confiança gerenciarem seus alarmes ou gerencie os de alguém que convidou você.
+sharing_delegation_footer	Who can manage your alarms, and whose alarms you manage.	Quién puede administrar tus alarmas, y de quién las administras tú.	Quem pode gerenciar seus alarmes, e de quem você gerencia.
 sharing_trusted_people	Trusted helpers	Personas de confianza	Pessoas de confiança
 sharing_managed_lists	Lists I manage	Listas que administro	Listas que administro
 sharing_allow_trusted	Allow trusted helpers	Permitir personas de confianza	Permitir pessoas de confiança

@@ -81,6 +81,7 @@ import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.account.ui.AccountSection
 import com.mathyusolutions.calarmi.alarm.AlarmPermissions
 import com.mathyusolutions.calarmi.data.Settings
+import com.mathyusolutions.calarmi.engagement.EngagementNotifier
 import com.mathyusolutions.calarmi.model.AlarmCountdown
 import com.mathyusolutions.calarmi.model.AlarmLeadTime
 import com.mathyusolutions.calarmi.model.AppLanguage
@@ -102,6 +103,7 @@ import com.mathyusolutions.calarmi.ui.components.SegmentedControl
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.foundation.layout.fillMaxSize
+import kotlinx.coroutines.launch
 
 const val WEBSITE = "https://calarmi.mathyusolutions.com"
 
@@ -161,7 +163,7 @@ fun SettingsScreen() {
             }
 
             // Apariencia
-            SectionCard(title = stringResource(R.string.settings_appearance), footer = stringResource(R.string.settings_appearance_footer)) {
+            SectionCard(title = stringResource(R.string.settings_appearance)) {
                 SegmentedControl(
                     options = AppearanceMode.entries.map { stringResource(it.titleRes) },
                     selectedIndex = AppearanceMode.entries.indexOf(settings.appearance),
@@ -301,6 +303,22 @@ fun SettingsScreen() {
                 }
             }
 
+            // Notificaciones para volver a la app
+            SectionCard(title = stringResource(R.string.settings_notifications_section), footer = stringResource(R.string.settings_engagement_footer)) {
+                SettingRow(
+                    title = stringResource(R.string.settings_engagement),
+                    icon = Icons.Filled.NotificationsActive,
+                    divider = false,
+                    trailing = {
+                        CupertinoSwitch(settings.engagementNotificationsEnabled, { v ->
+                            update { it.copy(engagementNotificationsEnabled = v) }
+                            if (v) container.scope.launch { runCatching { EngagementNotifier.reschedule(context.applicationContext) } }
+                            else EngagementNotifier.cancelAll(context)
+                        })
+                    },
+                )
+            }
+
             // Diagnóstico
             SectionCard(footer = stringResource(R.string.settings_diagnostics_footer)) {
                 SettingRow(
@@ -313,7 +331,7 @@ fun SettingsScreen() {
             }
 
             // Acerca de
-            SectionCard(title = stringResource(R.string.settings_about), footer = stringResource(R.string.settings_about_footer)) {
+            SectionCard(title = stringResource(R.string.settings_about)) {
                 SettingRow(title = stringResource(R.string.settings_version), icon = Icons.Filled.Info, value = BuildConfig.VERSION_NAME)
                 SettingRow(title = stringResource(R.string.settings_help), icon = Icons.AutoMirrored.Filled.HelpOutline, showChevron = true, onClick = { openUrl(context, "$WEBSITE/" + localizedPath(context, "help")) })
                 SettingRow(title = stringResource(R.string.settings_privacy), icon = Icons.Filled.PrivacyTip, showChevron = true, onClick = { openUrl(context, "$WEBSITE/" + localizedPath(context, "privacy")) })

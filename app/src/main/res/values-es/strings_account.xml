@@ -31,7 +31,7 @@
     <string name="auth_error_no_google_account">No hay ninguna cuenta de Google en este teléfono. Agrega una en Ajustes del teléfono › Cuentas, o usa tu correo.</string>
     <string name="auth_error_google_unavailable">Iniciar sesión con Google no está disponible en este teléfono. Usa tu correo y una contraseña.</string>
     <string name="account_section">Cuenta</string>
-    <string name="account_footer">Así te ven las personas con las que compartes alarmas y cuentas regresivas. Tu correo no se muestra a nadie.</string>
+    <string name="account_footer">Así te ven quienes comparten alarmas contigo. Tu correo no se muestra.</string>
     <string name="account_edit_name">Editar nombre</string>
     <string name="account_name_title">Tu nombre</string>
     <string name="account_name_message">Así te ven las personas con las que compartes alarmas y cuentas regresivas.</string>

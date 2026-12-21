@@ -31,7 +31,7 @@
     <string name="auth_error_no_google_account">Não há nenhuma conta do Google neste celular. Adicione uma em Configurações do celular › Contas, ou use seu e-mail.</string>
     <string name="auth_error_google_unavailable">Entrar com o Google não está disponível neste celular. Use seu e-mail e uma senha.</string>
     <string name="account_section">Conta</string>
-    <string name="account_footer">É assim que as pessoas com quem você compartilha alarmes e contagens regressivas te veem. Seu e-mail não é mostrado a ninguém.</string>
+    <string name="account_footer">É assim que quem compartilha alarmes com você te vê. Seu e-mail não aparece.</string>
     <string name="account_edit_name">Editar nome</string>
     <string name="account_name_title">Seu nome</string>
     <string name="account_name_message">É assim que as pessoas com quem você compartilha alarmes e contagens regressivas te veem.</string>

@@ -69,7 +69,7 @@
     <string name="sharing_sync_channel">Sincronização</string>
     <string name="sharing_syncing">Atualizando o que foi compartilhado…</string>
     <string name="sharing_delegation_section">Delegação</string>
-    <string name="sharing_delegation_footer">Deixe pessoas de confiança gerenciarem seus alarmes ou gerencie os de alguém que convidou você.</string>
+    <string name="sharing_delegation_footer">Quem pode gerenciar seus alarmes, e de quem você gerencia.</string>
     <string name="sharing_trusted_people">Pessoas de confiança</string>
     <string name="sharing_managed_lists">Listas que administro</string>
     <string name="sharing_allow_trusted">Permitir pessoas de confiança</string>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/strings/gen_strings.py desde engagement.tsv. No editar a mano. -->
+<resources>
+    <string name="engagement_channel">Eventos próximos y consejos</string>
+    <string name="engagement_channel_desc">Los eventos de mañana e ideas para Calarmi, solo si llevas unos días sin abrirla.</string>
+    <string name="engagement_tomorrow">Mañana: %1$s</string>
+    <string name="engagement_event_body">A las %1$s. Tu alarma ya está lista.</string>
+    <string name="engagement_reminder_body">Tu alarma suena a las %1$s.</string>
+    <string name="engagement_countdown_body">Tu cuenta regresiva llega a cero.</string>
+    <string name="engagement_untitled_event">Evento</string>
+    <string name="engagement_tip_first_alarm_title">Tu primera alarma, en segundos</string>
+    <string name="engagement_tip_first_alarm_body">Dile al asistente qué quieres recordar y él la programa.</string>
+    <string name="engagement_tip_calendar_title">Que no se te pase ninguna reunión</string>
+    <string name="engagement_tip_calendar_body">Activa el calendario en Ajustes y cada evento tendrá su alarma.</string>
+    <string name="engagement_tip_challenge_title">¿Te cuesta levantarte?</string>
+    <string name="engagement_tip_challenge_body">Ponle un reto a tu alarma: no se apaga hasta que lo resuelvas.</string>
+    <string name="engagement_tip_birthday_title">Que no se te olvide ningún cumpleaños</string>
+    <string name="engagement_tip_birthday_body">Guárdalos en Calarmi y la alarma sonará cada año.</string>
+    <string name="engagement_tip_countdown_title">¿Se viene algo especial?</string>
+    <string name="engagement_tip_countdown_body">Crea una cuenta regresiva y mira cuánto falta desde tu pantalla de inicio.</string>
+    <string name="engagement_tip_assistant_title">Solo dilo</string>
+    <string name="engagement_tip_assistant_body">Dile al asistente «recuérdame la pastilla todos los días a las 9» y él crea la alarma.</string>
+    <string name="engagement_tip_share_title">Comparte una alarma</string>
+    <string name="engagement_tip_share_body">Envíasela a alguien y también sonará en su teléfono.</string>
+    <string name="engagement_tip_widget_title">Tus alarmas de un vistazo</string>
+    <string name="engagement_tip_widget_body">Agrega el widget de Calarmi a tu pantalla de inicio.</string>
+</resources>

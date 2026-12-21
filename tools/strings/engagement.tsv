@@ -1,0 +1,25 @@
+name	en	es	pt
+# Avisos para volver a la app (engagement/EngagementNotifier.kt): la víspera de un evento e ideas, solo si la persona lleva días sin abrirla. Textos de iOS (EngagementNotifications.swift).
+engagement_channel	Upcoming events and tips	Eventos próximos y consejos	Próximos eventos e dicas
+engagement_channel_desc	Tomorrow's events and ideas for Calarmi, only when you haven't opened it in a few days.	Los eventos de mañana e ideas para Calarmi, solo si llevas unos días sin abrirla.	Os eventos de amanhã e ideias para o Calarmi, só se você ficar alguns dias sem abrir.
+engagement_tomorrow	Tomorrow: %1$s	Mañana: %1$s	Amanhã: %1$s
+engagement_event_body	At %1$s. Your alarm is all set.	A las %1$s. Tu alarma ya está lista.	Às %1$s. Seu alarme já está pronto.
+engagement_reminder_body	Your alarm rings at %1$s.	Tu alarma suena a las %1$s.	Seu alarme toca às %1$s.
+engagement_countdown_body	Your countdown reaches zero.	Tu cuenta regresiva llega a cero.	Sua contagem regressiva chega a zero.
+engagement_untitled_event	Event	Evento	Evento
+engagement_tip_first_alarm_title	Your first alarm, in seconds	Tu primera alarma, en segundos	Seu primeiro alarme, em segundos
+engagement_tip_first_alarm_body	Tell the assistant what you want to remember and it sets the alarm.	Dile al asistente qué quieres recordar y él la programa.	Diga ao assistente o que você quer lembrar e ele programa o alarme.
+engagement_tip_calendar_title	Never miss a meeting	Que no se te pase ninguna reunión	Não perca nenhuma reunião
+engagement_tip_calendar_body	Turn on the calendar in Settings and every event gets its own alarm.	Activa el calendario en Ajustes y cada evento tendrá su alarma.	Ative o calendário em Ajustes e cada evento terá seu alarme.
+engagement_tip_challenge_title	Hard to get out of bed?	¿Te cuesta levantarte?	Difícil levantar da cama?
+engagement_tip_challenge_body	Add a challenge to your alarm: it won't stop until you solve it.	Ponle un reto a tu alarma: no se apaga hasta que lo resuelvas.	Coloque um desafio no seu alarme: ele só desliga quando você resolver.
+engagement_tip_birthday_title	Never forget a birthday	Que no se te olvide ningún cumpleaños	Não esqueça nenhum aniversário
+engagement_tip_birthday_body	Save them in Calarmi and the alarm will ring every year.	Guárdalos en Calarmi y la alarma sonará cada año.	Salve no Calarmi e o alarme vai tocar todo ano.
+engagement_tip_countdown_title	Something special coming up?	¿Se viene algo especial?	Vem aí algo especial?
+engagement_tip_countdown_body	Create a countdown and see how long is left right from your home screen.	Crea una cuenta regresiva y mira cuánto falta desde tu pantalla de inicio.	Crie uma contagem regressiva e veja quanto falta direto na sua tela inicial.
+engagement_tip_assistant_title	Just say it	Solo dilo	É só falar
+engagement_tip_assistant_body	Tell the assistant “remind me to take my pill every day at 9” and it creates the alarm.	Dile al asistente «recuérdame la pastilla todos los días a las 9» y él crea la alarma.	Diga ao assistente “me lembre do remédio todo dia às 9” e ele cria o alarme.
+engagement_tip_share_title	Share an alarm	Comparte una alarma	Compartilhe um alarme
+engagement_tip_share_body	Send it to someone and it will ring on their phone too.	Envíasela a alguien y también sonará en su teléfono.	Envie para alguém e ele também vai tocar no celular da pessoa.
+engagement_tip_widget_title	Your alarms at a glance	Tus alarmas de un vistazo	Seus alarmes num relance
+engagement_tip_widget_body	Add the Calarmi widget to your home screen.	Agrega el widget de Calarmi a tu pantalla de inicio.	Adicione o widget do Calarmi à sua tela inicial.
