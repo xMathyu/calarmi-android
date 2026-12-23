@@ -1,4 +1,5 @@
-Horarios extra y diagnóstico:
-• Arreglado: un horario extra recién agregado ya suena el mismo día. Antes empezaba al día siguiente, así que con una hora de hoy no sonaba.
-• Nuevo en Ajustes › Diagnóstico: un registro de cuándo se programa y suena cada alarma, para enviarlo si alguna no suena.
-• Las flexiones y las sentadillas tienen su propio ícono.
+Recordatorios para no perderte nada:
+• La víspera te avisamos de un evento con alarma, un cumpleaños, un aniversario o una cuenta regresiva.
+• Ideas para sacarle provecho a la app en tus primeros días.
+• Solo cuando llevas un buen rato sin abrirla, como mucho uno al día. Actívalo o desactívalo en Ajustes › Notificaciones.
+• Ajustes más cortos y fáciles de leer.

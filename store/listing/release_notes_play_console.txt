@@ -1,24 +1,28 @@
 <es-419>
-Horarios extra y diagnóstico:
-• Arreglado: un horario extra recién agregado ya suena el mismo día. Antes empezaba al día siguiente, así que con una hora de hoy no sonaba.
-• Nuevo en Ajustes › Diagnóstico: un registro de cuándo se programa y suena cada alarma, para enviarlo si alguna no suena.
-• Las flexiones y las sentadillas tienen su propio ícono.
+Recordatorios para no perderte nada:
+• La víspera te avisamos de un evento con alarma, un cumpleaños, un aniversario o una cuenta regresiva.
+• Ideas para sacarle provecho a la app en tus primeros días.
+• Solo cuando llevas un buen rato sin abrirla, como mucho uno al día. Actívalo o desactívalo en Ajustes › Notificaciones.
+• Ajustes más cortos y fáciles de leer.
 </es-419>
 <en-US>
-Extra times and diagnostics:
-• Fixed: a newly added extra time now rings the same day. It used to start the next day, so a time set for today didn't ring.
-• New in Settings › Diagnostics: a log of when each alarm is scheduled and rings, to send us if one doesn't ring.
-• Push-ups and squats have their own icon.
+Reminders so you don't miss a thing:
+• The evening before, we let you know about an event with an alarm, a birthday, an anniversary or a countdown.
+• A few tips to get the most out of the app in your first days.
+• Only when you haven't opened it in a while, at most one a day. Turn it on or off in Settings › Notifications.
+• Shorter, easier-to-read Settings.
 </en-US>
 <pt-BR>
-Horários extras e diagnóstico:
-• Corrigido: um horário extra recém-adicionado já toca no mesmo dia. Antes ele começava no dia seguinte, então um horário de hoje não tocava.
-• Novo em Ajustes › Diagnóstico: um registro de quando cada alarme é programado e toca, para enviar se algum não tocar.
-• Flexões e agachamentos têm um ícone próprio.
+Lembretes para você não perder nada:
+• Na véspera, avisamos sobre um evento com alarme, um aniversário, uma data especial ou uma contagem regressiva.
+• Dicas para aproveitar melhor o app nos primeiros dias.
+• Só quando você fica um tempo sem abrir, no máximo um por dia. Ative ou desative em Ajustes › Notificações.
+• Configurações mais curtas e fáceis de ler.
 </pt-BR>
 <de-DE>
-Zusätzliche Zeiten und Diagnose:
-• Behoben: Eine neu hinzugefügte zusätzliche Zeit klingelt jetzt noch am selben Tag. Vorher begann sie erst am nächsten Tag, sodass eine Zeit für heute nicht klingelte.
-• Neu unter „Settings › Diagnostics": ein Protokoll, wann jeder Wecker geplant wird und klingelt, zum Senden, falls einer nicht klingelt.
-• Liegestütze und Kniebeugen haben ein eigenes Symbol.
+Erinnerungen, damit du nichts verpasst:
+• Am Vorabend informieren wir dich über ein Ereignis mit Wecker, einen Geburtstag, einen Jahrestag oder einen Countdown.
+• Tipps, um die App in den ersten Tagen besser zu nutzen.
+• Nur wenn du sie länger nicht geöffnet hast, höchstens einmal am Tag. In „Settings › Notifications" ein- oder ausschalten.
+• Kürzere, übersichtlichere Einstellungen.
 </de-DE>

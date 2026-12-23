@@ -1,4 +1,5 @@
-Horários extras e diagnóstico:
-• Corrigido: um horário extra recém-adicionado já toca no mesmo dia. Antes ele começava no dia seguinte, então um horário de hoje não tocava.
-• Novo em Ajustes › Diagnóstico: um registro de quando cada alarme é programado e toca, para enviar se algum não tocar.
-• Flexões e agachamentos têm um ícone próprio.
+Lembretes para você não perder nada:
+• Na véspera, avisamos sobre um evento com alarme, um aniversário, uma data especial ou uma contagem regressiva.
+• Dicas para aproveitar melhor o app nos primeiros dias.
+• Só quando você fica um tempo sem abrir, no máximo um por dia. Ative ou desative em Ajustes › Notificações.
+• Configurações mais curtas e fáceis de ler.

@@ -1,4 +1,5 @@
-Extra times and diagnostics:
-• Fixed: a newly added extra time now rings the same day. It used to start the next day, so a time set for today didn't ring.
-• New in Settings › Diagnostics: a log of when each alarm is scheduled and rings, to send us if one doesn't ring.
-• Push-ups and squats have their own icon.
+Reminders so you don't miss a thing:
+• The evening before, we let you know about an event with an alarm, a birthday, an anniversary or a countdown.
+• A few tips to get the most out of the app in your first days.
+• Only when you haven't opened it in a while, at most one a day. Turn it on or off in Settings › Notifications.
+• Shorter, easier-to-read Settings.
