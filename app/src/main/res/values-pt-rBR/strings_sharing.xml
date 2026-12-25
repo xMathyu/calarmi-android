@@ -24,7 +24,7 @@
     <string name="sharing_leave_alarm_title">Remover este alarme da sua lista?</string>
     <string name="sharing_leave_alarm_message">Você deixará de receber as alterações dele. Para tê-lo de volta, peça que o compartilhem com você de novo.</string>
     <string name="sharing_leave_countdown_title">Remover esta contagem regressiva da sua lista?</string>
-    <string name="sharing_leave_countdown_message">Você deixará de receber as alterações dela. Para tê-la de volta, peça que a compartilhem com você de novo.</string>
+    <string name="sharing_leave_countdown_message">Você deixará de receber as mudanças, e os alarmes para todos vão embora com ela. Para tê-la de volta, peça que a compartilhem de novo.</string>
     <string name="sharing_own_leads_footer">Seus alertas são só seus: não mudam o alarme de quem o compartilhou.</string>
     <string name="sharing_error_title">Erro ao compartilhar</string>
     <string name="sharing_error_offline">Não foi possível conectar. Verifique sua conexão com a internet e tente de novo.</string>
@@ -93,4 +93,14 @@
     <string name="sharing_leave_list_title">Deixar de administrar os alarmes de %1$s?</string>
     <string name="sharing_leave_list_message">Para administrá-los de novo, você vai precisar de um novo convite.</string>
     <string name="sharing_list_gone">Esta lista não está mais disponível.</string>
+    <string name="sharing_countdown_alarm_added">%1$s adicionou este alarme a “%2$s” para todos. Vai tocar em %3$s</string>
+    <string name="sharing_countdown_alarm_removed">%1$s tirou este alarme de “%2$s”, então ele não vai mais tocar.</string>
+    <plurals name="sharing_toast_alarms">
+        <item quantity="one">O alarme também vai tocar para você</item>
+        <item quantity="other">Os %1$d alarmes também vão tocar para você</item>
+    </plurals>
+    <plurals name="sharing_invite_alarms">
+        <item quantity="one">Vem com um alarme que também vai tocar para você.</item>
+        <item quantity="other">Vem com %1$d alarmes que também vão tocar para você.</item>
+    </plurals>
 </resources>

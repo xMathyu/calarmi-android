@@ -59,5 +59,13 @@
     <string name="widget_preview_time">7:30</string>
     <string name="countdowns_set_alarm">Set an alarm for that day</string>
     <string name="countdowns_add_alarm">Add another alarm</string>
-    <string name="countdowns_alarms_not_shared">Alarms aren\'t shared with the event. To have one ring for your friends too, open it and tap “Invite friends”.</string>
+    <string name="countdowns_alarms_shared_footer">“For everyone” alarms also ring for your friends in the event. To change who an alarm is for, open it.</string>
+    <string name="countdowns_alarms_received_footer">“For everyone” alarms are set by whoever created the event. You can turn them off or remove them just on your phone.</string>
+    <string name="countdowns_for_everyone">For everyone</string>
+    <string name="countdowns_only_me">Only me</string>
+    <string name="countdowns_only_you">Only for you</string>
+    <string name="countdowns_time_alarm">Alarm at that time</string>
+    <string name="countdowns_time_alarm_footer">The alarm rings at the time of the event. If you invite someone, it rings for them too.</string>
+    <string name="countdowns_time_alarm_passed">That time has already passed, so there won\'t be an alarm.</string>
+    <string name="countdowns_delete_time_alarm">Its alarm at the time of the event will be deleted too.</string>
 </resources>

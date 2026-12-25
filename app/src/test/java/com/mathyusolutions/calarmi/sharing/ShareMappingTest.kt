@@ -216,7 +216,7 @@ class ShareMappingTest {
             repeatsYearly = true, colorHex = "#FF2D55", iconKindRaw = ReminderIconKind.EMOJI.raw, iconValue = "🎂",
         )
         val map = ShareMapping.countdownMap(event)
-        assertEquals(setOf("title", "notes", "date", "includesTime", "repeatsYearly", "colorHex", "iconKindRaw", "iconValue"), map.keys)
+        assertEquals(setOf("title", "notes", "date", "includesTime", "repeatsYearly", "colorHex", "iconKindRaw", "iconValue", "alarms"), map.keys)
         val back = ShareMapping.countdown("c1", map)!!
         assertEquals(event.copy(createdAt = back.createdAt, updatedAt = back.updatedAt), back)
         assertNull(ShareMapping.countdown("c1", mapOf("title" to "x")))
@@ -240,6 +240,44 @@ class ShareMappingTest {
         assertEquals("pt", ShareMapping.language("pt"))
         assertEquals("en", ShareMapping.language("de"))
         assertEquals("en", ShareMapping.language(null))
+    }
+
+    // --------------------------------------- Alarmas para todos de una cuenta
+
+    @Test fun countdownCarriesItsAlarmsForEveryone() {
+        val alarm = Reminder(id = "a1", title = "Salir de casa", date = base, symbolName = "car.fill", tone = AlarmTone.builtins.first())
+        val map = ShareMapping.countdownMap(CountdownEvent(id = "c1", title = "Viaje", date = base), listOf(ShareMapping.countdownAlarmMap(alarm, null)))
+        val (id, value) = ShareMapping.countdownAlarms(map)!!.single()
+        assertEquals("a1", id)
+        val back = ShareMapping.alarm(id, value)!!.reminder
+        assertEquals(alarm.title, back.title)
+        assertEquals(alarm.date, back.date)
+        assertEquals("car.fill", back.symbolName)
+        assertEquals(alarm.tone, back.tone)
+    }
+
+    @Test fun anEmptyListIsNotTheSameAsNoList() {
+        val event = CountdownEvent(id = "c1", title = "Viaje", date = base)
+        assertEquals(emptyList<Any>(), ShareMapping.countdownAlarms(ShareMapping.countdownMap(event)))
+        // Lo escribió una versión que no las conoce: no quiere decir que se quitaran.
+        assertNull(ShareMapping.countdownAlarms(ShareMapping.countdownMap(event) - "alarms"))
+    }
+
+    @Test fun theAlarmPhotoDoesNotTravelInsideTheCountdown() {
+        val alarm = Reminder(id = "a1", title = "x", date = base, iconKindRaw = ReminderIconKind.PHOTO.raw, photoPath = "foto.jpg", categoryRaw = ReminderCategory.EVENT.raw)
+        val map = ShareMapping.countdownAlarmMap(alarm, null)
+        assertEquals(ReminderIconKind.SYMBOL.raw, map["iconKindRaw"])
+        assertEquals(ReminderCategory.EVENT.defaultSymbol, map["symbolName"])
+    }
+
+    @Test fun unreadableAlarmsAreSkipped() {
+        val value = mapOf("alarms" to listOf("x", mapOf("title" to "sin id"), mapOf("id" to "a1", "title" to "ok")))
+        assertEquals(listOf("a1"), ShareMapping.countdownAlarms(value)!!.map { it.first })
+    }
+
+    @Test fun previewSaysHowManyAlarmsItBrings() {
+        assertEquals(2, ShareMapping.previewMap("x", base, true, "UTC", "es", alarmCount = 2)["alarmCount"])
+        assertNull(ShareMapping.previewMap("x", base, true, "UTC", "es")["alarmCount"])
     }
 
     @Test fun previewIconsFollowIos() {

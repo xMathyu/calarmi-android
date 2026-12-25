@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.HourglassBottom
@@ -237,7 +238,7 @@ fun AlarmsScreen() {
                                     style = CategoryStyle.of(context, reminder, customs),
                                     eventTitle = reminder.countdownId?.let(eventTitles::get),
                                     onClick = { navigator.openReminder(reminder.id) },
-                                    onToggle = {},
+                                    onToggle = { enabled -> scope.launch { container.reminders.setEnabled(reminder.id, enabled) } },
                                     onDelete = { scope.launch { container.reminders.delete(reminder.id) } },
                                     modifier = Modifier.animateItem(),
                                 )
@@ -335,6 +336,8 @@ internal fun ReminderRow(
     onToggle: (Boolean) -> Unit,
     /** La cuenta regresiva a la que pertenece; `null` en su propio detalle (ya se sabe). */
     eventTitle: String? = null,
+    /** En el detalle de su cuenta: si les suena a todos los del evento o solo a esta persona. `null` en las listas. */
+    forEveryone: Boolean? = null,
 ) {
     val context = LocalContext.current
     val expired = next == null
@@ -376,14 +379,15 @@ internal fun ReminderRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Badges(reminder, expired, style.color, eventTitle)
+                    Badges(reminder, expired, style.color, eventTitle, forEveryone)
                 }
             }
             // Una recibida la enciende o la apaga su dueño: aquí el interruptor solo informa.
+            // La que vino con una cuenta regresiva sí se apaga aquí, solo en este teléfono.
             CupertinoSwitch(
                 checked = reminder.isEnabled && !expired,
                 onCheckedChange = onToggle,
-                enabled = !expired && !reminder.isReceivedShare,
+                enabled = !expired && (!reminder.isReceivedShare || reminder.cameWithCountdown),
                 tint = style.color,
             )
         }
@@ -392,13 +396,16 @@ internal fun ReminderRow(
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Badges(reminder: Reminder, expired: Boolean, tint: Color, eventTitle: String?) {
+private fun Badges(reminder: Reminder, expired: Boolean, tint: Color, eventTitle: String?, forEveryone: Boolean?) {
     val context = LocalContext.current
     val items = buildList {
         if (expired) add(Triple(Icons.Filled.Warning, stringResource(R.string.alarm_expired), MaterialTheme.colorScheme.onSurfaceVariant))
         if (reminder.recurrence.isRecurring) add(Triple(Icons.Filled.Repeat, reminder.recurrence.summary(context), tint))
         if (reminder.additionalSchedules.isNotEmpty()) add(Triple(Icons.Filled.EventNote, "+${reminder.additionalSchedules.size}", tint))
-        if (reminder.isReceivedShare) add(Triple(Icons.Filled.People, stringResource(R.string.sharing_badge), MaterialTheme.colorScheme.onSurfaceVariant))
+        if (forEveryone != null) {
+            val label = stringResource(if (forEveryone) R.string.countdowns_for_everyone else R.string.countdowns_only_you)
+            add(Triple(if (forEveryone) Icons.Filled.People else Icons.Filled.Person, label, MaterialTheme.colorScheme.onSurfaceVariant))
+        } else if (reminder.isReceivedShare) add(Triple(Icons.Filled.People, stringResource(R.string.sharing_badge), MaterialTheme.colorScheme.onSurfaceVariant))
         // El nombre del evento solo si dice algo más que el de la alarma (al crearla desde él, es el mismo).
         if (eventTitle != null) {
             val label = if (eventTitle.trim() == reminder.title.trim()) stringResource(R.string.tab_countdowns) else eventTitle

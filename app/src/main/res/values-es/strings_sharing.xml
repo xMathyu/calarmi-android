@@ -24,7 +24,7 @@
     <string name="sharing_leave_alarm_title">¿Quitar esta alarma de tu lista?</string>
     <string name="sharing_leave_alarm_message">Dejarás de recibir sus cambios. Para volver a tenerla, pide que te la compartan otra vez.</string>
     <string name="sharing_leave_countdown_title">¿Quitar esta cuenta regresiva de tu lista?</string>
-    <string name="sharing_leave_countdown_message">Dejarás de recibir sus cambios. Para volver a tenerla, pide que te la compartan otra vez.</string>
+    <string name="sharing_leave_countdown_message">Dejarás de recibir sus cambios, y las alarmas para todos se van con ella. Para volver a tenerla, pide que te la compartan otra vez.</string>
     <string name="sharing_own_leads_footer">Tus avisos son solo tuyos: no cambian la alarma de quien la compartió.</string>
     <string name="sharing_error_title">Error al compartir</string>
     <string name="sharing_error_offline">No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.</string>
@@ -93,4 +93,14 @@
     <string name="sharing_leave_list_title">¿Dejar de administrar las alarmas de %1$s?</string>
     <string name="sharing_leave_list_message">Para volver a administrarlas, necesitarás una invitación nueva.</string>
     <string name="sharing_list_gone">Esta lista ya no está disponible.</string>
+    <string name="sharing_countdown_alarm_added">%1$s agregó esta alarma a «%2$s» para todos. Sonará el %3$s</string>
+    <string name="sharing_countdown_alarm_removed">%1$s la quitó de «%2$s», así que ya no sonará.</string>
+    <plurals name="sharing_toast_alarms">
+        <item quantity="one">También te sonará su alarma</item>
+        <item quantity="other">También te sonarán sus %1$d alarmas</item>
+    </plurals>
+    <plurals name="sharing_invite_alarms">
+        <item quantity="one">Trae una alarma que también te sonará.</item>
+        <item quantity="other">Trae %1$d alarmas que también te sonarán.</item>
+    </plurals>
 </resources>

@@ -236,7 +236,12 @@
     <string name="editor_create_countdown">Crear cuenta regresiva</string>
     <string name="editor_countdown_footer">Cuenta los días que faltan para la próxima vez que suene, en la pestaña Cuenta regresiva.</string>
     <string name="editor_countdown_linked_footer">Esta alarma es de esta cuenta regresiva, que muestra todas sus alarmas.</string>
-    <string name="editor_countdown_linked_shared_footer">Esta alarma es de esta cuenta regresiva, pero tus amigos del evento no la reciben. Para que les suene, invítalos aquí abajo.</string>
+    <string name="editor_countdown_who">¿A quién le suena?</string>
+    <string name="editor_countdown_for_all_footer">Les sonará a todos los que tengan este evento en Calarmi, también a quienes invites después. Cada uno puede apagar la suya.</string>
+    <string name="editor_countdown_only_me_footer">Solo te suena a ti, aunque compartas el evento.</string>
+    <string name="editor_countdown_guest_footer">Solo te suena a ti. Las alarmas para todos las pone quien creó el evento.</string>
+    <string name="editor_countdown_from_event_footer">Es una alarma para todos los del evento. Puedes cambiar tus avisos, apagarla o borrarla: solo cambia en tu teléfono.</string>
+    <string name="alarm_delete_only_here">Se quitará solo de tu teléfono.</string>
     <string name="icon_kind_symbol">Símbolo</string>
     <string name="icon_kind_emoji">Emoji</string>
     <string name="icon_kind_photo">Foto</string>

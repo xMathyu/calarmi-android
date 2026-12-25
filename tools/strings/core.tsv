@@ -218,7 +218,12 @@ editor_enabled_footer_off	The alarm is off: it won't ring until you turn it on.	
 editor_create_countdown	Create countdown	Crear cuenta regresiva	Criar contagem regressiva
 editor_countdown_footer	Counts down the days until it next rings, in the Countdown tab.	Cuenta los días que faltan para la próxima vez que suene, en la pestaña Cuenta regresiva.	Conta os dias que faltam para a próxima vez que tocar, na aba Contagem regressiva.
 editor_countdown_linked_footer	This alarm belongs to this countdown, which shows all of its alarms.	Esta alarma es de esta cuenta regresiva, que muestra todas sus alarmas.	Este alarme pertence a esta contagem regressiva, que mostra todos os seus alarmes.
-editor_countdown_linked_shared_footer	This alarm belongs to this countdown, but friends in the event don't get it. To have it ring for them, invite them below.	Esta alarma es de esta cuenta regresiva, pero tus amigos del evento no la reciben. Para que les suene, invítalos aquí abajo.	Este alarme pertence a esta contagem regressiva, mas seus amigos do evento não o recebem. Para que toque para eles, convide-os abaixo.
+editor_countdown_who	Who does it ring for?	¿A quién le suena?	Para quem toca?
+editor_countdown_for_all_footer	It'll ring for everyone who has this event in Calarmi, including people you invite later. Each person can turn theirs off.	Les sonará a todos los que tengan este evento en Calarmi, también a quienes invites después. Cada uno puede apagar la suya.	Vai tocar para todos que tiverem este evento no Calarmi, também para quem você convidar depois. Cada um pode desligar o seu.
+editor_countdown_only_me_footer	It only rings for you, even if you share the event.	Solo te suena a ti, aunque compartas el evento.	Só toca para você, mesmo que você compartilhe o evento.
+editor_countdown_guest_footer	It only rings for you. Alarms for everyone are set by whoever created the event.	Solo te suena a ti. Las alarmas para todos las pone quien creó el evento.	Só toca para você. Os alarmes para todos são definidos por quem criou o evento.
+editor_countdown_from_event_footer	This is an alarm for everyone in the event. You can change your alerts, turn it off or delete it: it only changes on your phone.	Es una alarma para todos los del evento. Puedes cambiar tus avisos, apagarla o borrarla: solo cambia en tu teléfono.	É um alarme para todos do evento. Você pode mudar seus avisos, desligá-lo ou apagá-lo: só muda no seu telefone.
+alarm_delete_only_here	It will be removed only from your phone.	Se quitará solo de tu teléfono.	Ele será removido só do seu telefone.
 icon_kind_symbol	Symbol	Símbolo	Símbolo
 icon_kind_emoji	Emoji	Emoji	Emoji
 icon_kind_photo	Photo	Foto	Foto
