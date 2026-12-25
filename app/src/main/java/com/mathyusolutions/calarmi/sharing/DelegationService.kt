@@ -277,6 +277,7 @@ class DelegationService(private val container: AppContainer, private val sharing
             local.photoPath?.let(container.photos::delete)
             profile.setMirrored(local.id, null)
             if (local.shareId != null) sharing.unshare(ShareMapping.KIND_ALARM, local.id)
+            if (local.countdownForAll) sharing.pushCountdownOf(local)
             return true
         }
         val remote = ShareMapping.alarm(doc.id, doc.get("alarm")) ?: return false

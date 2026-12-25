@@ -16,6 +16,7 @@ import com.mathyusolutions.calarmi.alarm.toHex
 import com.mathyusolutions.calarmi.data.SyncHooks
 import com.mathyusolutions.calarmi.data.leadTimesCsv
 import com.mathyusolutions.calarmi.data.parseLeadTimes
+import com.mathyusolutions.calarmi.domain.CountdownAlarms
 import com.mathyusolutions.calarmi.domain.nextOccurrence
 import com.mathyusolutions.calarmi.model.CountdownEvent
 import com.mathyusolutions.calarmi.model.CustomCategory
@@ -65,6 +66,11 @@ class SharingService(private val container: AppContainer) {
     private val scope = container.scope
     /** Aplicar lo remoto, de a uno: el listener y el push no se pisan. */
     internal val applyLock = Mutex()
+
+    /** Las alarmas «para todos» que vienen dentro de una cuenta regresiva recibida. */
+    private val countdownAlarms by lazy {
+        CountdownAlarmSync(container.database.reminders(), container.database.countdowns(), { container.photos.delete(it) }, ::ensureCategory)
+    }
 
     /** Ids aceptados hace poco: una lectura vieja del listener no los borra mientras llega la nueva. */
     private val recentlyJoined = ConcurrentHashMap<String, Long>()
@@ -352,8 +358,14 @@ class SharingService(private val container: AppContainer) {
 
     /** Sube a las personas con las que está compartida una alarma que cambió por otra vía (una persona de confianza). */
     internal fun pushShareOf(reminder: Reminder) {
-        if (!reminder.isSharedByMe) return
-        scope.launch { pushContent(reminderContent(reminder)) }
+        if (reminder.isSharedByMe) scope.launch { pushContent(reminderContent(reminder)) }
+        if (reminder.countdownForAll) scope.launch { pushCountdownOf(reminder) }
+    }
+
+    /** Vuelve a subir la cuenta regresiva de una alarma «para todos» que cambió: la lista viaja en su share. */
+    internal suspend fun pushCountdownOf(reminder: Reminder) {
+        val event = reminder.countdownId?.let { container.database.countdowns().byId(it) } ?: return
+        if (event.isSharedByMe) pushContent(countdownContent(event))
     }
 
     /** Lo que se publica de una alarma o cuenta, sin importar el tipo. */
@@ -400,12 +412,16 @@ class SharingService(private val container: AppContainer) {
         )
     }
 
-    private fun countdownContent(event: CountdownEvent): Content {
+    /** La cuenta con sus alarmas «para todos», que viajan dentro del mismo share. */
+    private suspend fun countdownContent(event: CountdownEvent): Content {
         val (emoji, symbol) = ShareMapping.countdownPreviewIcon(event)
+        val customs = container.database.categories().all().associateBy { it.id }
+        val alarms = container.database.reminders().forAll(event.id).take(CountdownAlarms.MAX_SHARED)
+            .map { ShareMapping.countdownAlarmMap(it, it.customCategoryId?.let(customs::get)) }
         return Content(
             kind = ShareMapping.KIND_COUNTDOWN,
             id = event.id,
-            body = ShareMapping.countdownMap(event),
+            body = ShareMapping.countdownMap(event, alarms),
             preview = ShareMapping.previewMap(
                 title = event.title,
                 date = event.target(),
@@ -416,6 +432,7 @@ class SharingService(private val container: AppContainer) {
                 emoji = emoji,
                 symbol = symbol,
                 repeatsYearly = event.repeatsYearly,
+                alarmCount = alarms.size,
             ),
             photoPath = event.photoPath?.takeIf { event.iconKind == ReminderIconKind.PHOTO },
             uploadedPhotoRevision = event.sharePhotoRevision,
@@ -655,6 +672,8 @@ class SharingService(private val container: AppContainer) {
         val tintHex: String?,
         val photo: ByteArray?,
         val revoked: Boolean,
+        /** Cuántas alarmas para todos trae una cuenta regresiva: también van a sonar aquí. */
+        val alarmCount: Int = 0,
     )
 
     suspend fun loadInvite(token: String): InviteInfo {
@@ -681,6 +700,7 @@ class SharingService(private val container: AppContainer) {
             tintHex = preview?.get("tintHex") as? String,
             photo = snapshot.getBlob("photo")?.toBytes(),
             revoked = snapshot.getBoolean("revoked") == true,
+            alarmCount = ShareMapping.int(preview?.get("alarmCount")) ?: 0,
         )
     }
 
@@ -728,11 +748,20 @@ class SharingService(private val container: AppContainer) {
                 }
             }
             val snapshot = ref.get(Source.SERVER).await()
-            applyLock.withLock { applyReceived(snapshot, notify = false) }
+            applyLock.withLock {
+                // Volver a abrir el enlace trae de vuelta las alarmas que quitó de aquí.
+                val countdowns = container.database.countdowns()
+                if (countdowns.byId(info.targetId)?.dismissedAlarms != null) {
+                    countdowns.setDismissedAlarms(info.targetId, null)
+                    countdowns.reapply(info.targetId)
+                }
+                applyReceived(snapshot, notify = false)
+            }
             container.onDataChanged()
             val ownerName = ShareMapping.validName(snapshot.getString("ownerName")) ?: info.ownerName
             val finalTitle = (snapshot.get("${info.kind}.title") as? String) ?: title
-            _incoming.value = IncomingShare.Added(info.kind, info.targetId, finalTitle, ownerName)
+            val alarmCount = if (info.kind == ShareMapping.KIND_COUNTDOWN) container.database.reminders().cameWith(info.targetId).size else 0
+            _incoming.value = IncomingShare.Added(info.kind, info.targetId, finalTitle, ownerName, alarmCount)
             return Accepted(info.kind, info.targetId, finalTitle, ownerName, isMine = false)
         } catch (e: Exception) {
             _incoming.value = null
@@ -816,7 +845,7 @@ class SharingService(private val container: AppContainer) {
         val data = doc.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) ?: return false
         return when (data["kind"]) {
             ShareMapping.KIND_ALARM -> applyReceivedAlarm(doc.id, data, notify)
-            ShareMapping.KIND_COUNTDOWN -> applyReceivedCountdown(doc.id, data)
+            ShareMapping.KIND_COUNTDOWN -> applyReceivedCountdown(doc.id, data, notify)
             else -> false
         }
     }
@@ -859,7 +888,7 @@ class SharingService(private val container: AppContainer) {
         return true
     }
 
-    private suspend fun applyReceivedCountdown(id: String, data: Map<String, Any?>): Boolean {
+    private suspend fun applyReceivedCountdown(id: String, data: Map<String, Any?>, notify: Boolean): Boolean {
         val dao = container.database.countdowns()
         val local = dao.byId(id)
         if (local != null && !local.isReceivedShare) return false
@@ -882,8 +911,12 @@ class SharingService(private val container: AppContainer) {
                 sharedByName = ownerName,
                 shareRevision = revision,
                 sharePhotoRevision = appliedPhotoRevision,
+                dismissedAlarms = local?.dismissedAlarms,
             ),
         )
+        val changes = countdownAlarms.apply(id, data["countdown"], ownerName)
+        // Recién llegada, sus alarmas vienen con ella: no se avisa de cada una.
+        if (notify && local != null) ShareNotifications.countdownAlarmsChanged(app, changes, remote.title, ownerName)
         return true
     }
 
@@ -917,13 +950,22 @@ class SharingService(private val container: AppContainer) {
         }
     }
 
-    /** Quita la copia local de un share recibido (el dueño lo borró o sacó a esta persona). */
+    /**
+     * Quita la copia local de un share recibido (el dueño lo borró o sacó a esta persona);
+     * con una cuenta regresiva se van las alarmas que vinieron con ella.
+     */
     private suspend fun removeReceived(id: String, notifyDeleted: Boolean): Boolean {
         var changed = false
         val reminders = container.database.reminders()
         reminders.byId(id)?.takeIf { it.isReceivedShare }?.let { r ->
             reminders.deleteById(r.id)
             r.photoPath?.let(container.photos::delete)
+            if (notifyDeleted && ShareNotifications.isUpcoming(r)) ShareNotifications.deleted(app, r, r.sharedByName)
+            // Si además viene en una cuenta compartida, la próxima lectura la trae de vuelta desde ahí.
+            r.countdownId?.let { container.database.countdowns().reapply(it) }
+            changed = true
+        }
+        for (r in countdownAlarms.removeAll(id)) {
             if (notifyDeleted && ShareNotifications.isUpcoming(r)) ShareNotifications.deleted(app, r, r.sharedByName)
             changed = true
         }
@@ -1031,16 +1073,20 @@ class SharingService(private val container: AppContainer) {
 
     /** Lo que hacen los repositorios después de guardar o borrar algo propio. */
     val hooks: SyncHooks = object : SyncHooks {
-        override fun reminderSaved(saved: Reminder, previous: Reminder?) {
+        override fun reminderSaved(saved: Reminder, previous: Reminder?, withCountdown: Boolean) {
             if (saved.isReceivedShare || !available || uid == null) return
+            // «Para todos» (o dejó de serlo): los invitados de la cuenta también se enteran.
+            if (withCountdown && (saved.countdownForAll || previous?.countdownForAll == true)) scope.launch { pushCountdownOf(saved) }
             scope.launch {
                 if (saved.shareId != null) pushContent(reminderContent(saved))
                 if (profile.delegationEnabled.value) delegation.mirror(saved)
             }
         }
 
-        override fun reminderDeleted(deleted: Reminder) {
-            if (!available || uid == null) return
+        override fun reminderDeleted(deleted: Reminder, withCountdown: Boolean) {
+            // La que vino con una cuenta regresiva se quita solo de aquí: se sigue en la cuenta.
+            if (deleted.cameWithCountdown || !available || uid == null) return
+            if (withCountdown && deleted.countdownForAll) scope.launch { pushCountdownOf(deleted) }
             scope.launch {
                 when {
                     deleted.isReceivedShare -> leave(deleted.shareId ?: deleted.id)
@@ -1074,5 +1120,12 @@ class SharingService(private val container: AppContainer) {
 /** El aviso de arriba al aceptar una invitación (el `IncomingShareToast` de iOS). */
 sealed interface IncomingShare {
     data class Adding(val kind: String) : IncomingShare
-    data class Added(val kind: String, val id: String, val title: String, val ownerName: String?) : IncomingShare
+    data class Added(
+        val kind: String,
+        val id: String,
+        val title: String,
+        val ownerName: String?,
+        /** Las alarmas que vinieron con una cuenta regresiva: también van a sonar aquí. */
+        val alarmCount: Int = 0,
+    ) : IncomingShare
 }

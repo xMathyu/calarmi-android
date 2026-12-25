@@ -16,6 +16,7 @@ import com.mathyusolutions.calarmi.calendar.CalendarSyncWorker
 import com.mathyusolutions.calarmi.data.AppDatabase
 import com.mathyusolutions.calarmi.data.CategoryRepository
 import com.mathyusolutions.calarmi.data.CountdownRepository
+import com.mathyusolutions.calarmi.data.CountdownSaver
 import com.mathyusolutions.calarmi.data.ImportedTonesStore
 import com.mathyusolutions.calarmi.data.PhotoStore
 import com.mathyusolutions.calarmi.data.ReminderRepository
@@ -80,12 +81,14 @@ class AppContainer(val app: Application) {
     val account: AccountService by lazy { AccountService(this) }
 
     val reminders: ReminderRepository by lazy {
-        ReminderRepository(database.reminders(), photos, hooks = { sharing.hooks }) { onDataChanged() }
+        ReminderRepository(database.reminders(), database.countdowns(), { photos.delete(it) }, hooks = { sharing.hooks }) { onDataChanged() }
     }
     val categories: CategoryRepository by lazy { CategoryRepository(database.categories(), database.reminders()) }
     val countdowns: CountdownRepository by lazy {
-        CountdownRepository(database.countdowns(), database.reminders(), photos, hooks = { sharing.hooks }) { WidgetUpdater.update(app) }
+        // Borrar una cuenta puede llevarse alarmas: también se reprograma.
+        CountdownRepository(database.countdowns(), database.reminders(), { photos.delete(it) }, hooks = { sharing.hooks }) { onDataChanged() }
     }
+    val countdownSaver: CountdownSaver by lazy { CountdownSaver(countdowns, reminders, database.reminders()) }
 
     val isUserUnlocked: Boolean
         get() = app.getSystemService(UserManager::class.java).isUserUnlocked

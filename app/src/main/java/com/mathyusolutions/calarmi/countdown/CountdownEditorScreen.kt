@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -64,6 +65,7 @@ import com.mathyusolutions.calarmi.CalarmiApp
 import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.alarm.toHex
 import com.mathyusolutions.calarmi.data.Settings
+import com.mathyusolutions.calarmi.domain.CountdownAlarms
 import com.mathyusolutions.calarmi.model.CountdownEvent
 import com.mathyusolutions.calarmi.model.CountdownPrefill
 import com.mathyusolutions.calarmi.model.ReminderIconKind
@@ -81,6 +83,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
 import com.mathyusolutions.calarmi.ui.components.InlineTopBar
@@ -98,6 +101,8 @@ private data class Draft(
     val iconKind: ReminderIconKind = ReminderIconKind.EMOJI,
     val iconValue: String = CountdownEvent.DEFAULT_EMOJI,
     val photoPath: String? = null,
+    /** «Alarma a esa hora»: suena a la hora del evento, también a los invitados. */
+    val ringsAtTime: Boolean = true,
 ) {
     val trimmedTitle: String get() = title.trim()
 
@@ -114,7 +119,11 @@ private data class Draft(
     )
 
     companion object {
-        fun from(event: CountdownEvent) = Draft(
+        /**
+         * Al ponerle hora, la alarma viene encendida; en una que ya tenía hora se enseña
+         * lo que hay (`ringsAtTime`).
+         */
+        fun from(event: CountdownEvent, ringsAtTime: Boolean) = Draft(
             title = event.title,
             notes = event.notes.orEmpty(),
             date = event.date,
@@ -124,16 +133,17 @@ private data class Draft(
             iconKind = event.iconKind,
             iconValue = event.iconValue,
             photoPath = event.photoPath,
+            ringsAtTime = ringsAtTime || !event.includesTime,
         )
 
         /** Para sobrevivir a girar la pantalla (o a que el sistema cierre la app). */
         val Saver = listSaver<Draft?, Any?>(
             save = { d ->
                 if (d == null) emptyList()
-                else listOf(d.title, d.notes, d.date, d.includesTime, d.repeatsYearly, d.colorHex, d.iconKind.raw, d.iconValue, d.photoPath)
+                else listOf(d.title, d.notes, d.date, d.includesTime, d.repeatsYearly, d.colorHex, d.iconKind.raw, d.iconValue, d.photoPath, d.ringsAtTime)
             },
             restore = { l ->
-                if (l.size < 9) null
+                if (l.size < 10) null
                 else Draft(
                     title = l[0] as String,
                     notes = l[1] as String,
@@ -144,6 +154,7 @@ private data class Draft(
                     iconKind = ReminderIconKind.fromRaw(l[6] as Int),
                     iconValue = l[7] as String,
                     photoPath = l[8] as String?,
+                    ringsAtTime = l[9] as Boolean,
                 )
             },
         )
@@ -171,6 +182,9 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
     // que no queden guardadas se borran al salir, para no dejar archivos sueltos.
     var created by rememberSaveable { mutableStateOf(ArrayList<String>()) }
     var original by remember { mutableStateOf<CountdownEvent?>(null) }
+    // Cómo estaba «Alarma a esa hora» al abrir, y si la cuenta tiene la que se creó sola (se borra con ella).
+    var rangAtTime by remember { mutableStateOf(false) }
+    var hasTimeAlarm by remember { mutableStateOf(false) }
 
     LaunchedEffect(id) {
         if (id != null) {
@@ -180,8 +194,11 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
                 return@LaunchedEffect
             }
             original = event
+            val alarms = container.reminders.forCountdown(id).first()
+            rangAtTime = CountdownAlarms.timeAlarm(alarms, event, System.currentTimeMillis())?.isEnabled == true
+            hasTimeAlarm = alarms.any { it.id == CountdownAlarms.timeAlarmId(id) }
             if (draft == null) {
-                draft = Draft.from(event)
+                draft = Draft.from(event, rangAtTime)
                 initial = draft
             }
         } else if (draft == null) {
@@ -266,9 +283,9 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         // Creada desde una alarma: queda unida a ella (y la alarma se ve en el detalle).
         val fromReminder = if (isNew) prefill?.reminderId else null
+        val rang = rangAtTime
         container.scope.launch {
-            container.countdowns.save(event)
-            fromReminder?.let { container.reminders.linkCountdown(it, event.id) }
+            container.countdownSaver.save(event, alarmWasOn = rang, alarmIsOn = current.ringsAtTime, fromReminder = fromReminder)
             leftovers.forEach(container.photos::delete)
         }
         onDone()
@@ -321,12 +338,23 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
             LaunchedEffect(Unit) { if (isNew && d.title.isBlank()) runCatching { focus.requestFocus() } }
 
             // Fecha, hora y repetición
+            // La que viene de una alarma ya la tiene: es esa misma.
+            val offersTimeAlarm = d.includesTime && !(isNew && prefill?.reminderId != null)
+            val canRing = CountdownAlarms.canRing(CountdownDefaults.normalized(d.date, d.includesTime), d.repeatsYearly, System.currentTimeMillis())
             SectionCard(
-                footer = when {
-                    d.repeatsYearly -> stringResource(R.string.countdowns_repeat_footer)
-                    d.includesTime -> stringResource(R.string.countdowns_time_footer)
-                    else -> null
-                },
+                footer = listOfNotNull(
+                    when {
+                        !offersTimeAlarm -> null
+                        !canRing -> stringResource(R.string.countdowns_time_alarm_passed)
+                        d.ringsAtTime -> stringResource(R.string.countdowns_time_alarm_footer)
+                        else -> null
+                    },
+                    when {
+                        d.repeatsYearly -> stringResource(R.string.countdowns_repeat_footer)
+                        d.includesTime -> stringResource(R.string.countdowns_time_footer)
+                        else -> null
+                    },
+                ).joinToString("\n").ifEmpty { null },
             ) {
                 SettingRow(
                     title = stringResource(R.string.editor_date),
@@ -347,6 +375,18 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
                         title = stringResource(R.string.countdowns_at),
                         value = CountdownFormat.time(context, d.date),
                         onClick = { sheet = "time" },
+                    )
+                }
+                if (offersTimeAlarm) {
+                    SettingRow(
+                        title = stringResource(R.string.countdowns_time_alarm),
+                        icon = Icons.Filled.Alarm,
+                        iconTint = color,
+                        enabled = canRing,
+                        onClick = { update { it.copy(ringsAtTime = !it.ringsAtTime) } },
+                        trailing = {
+                            CupertinoSwitch(checked = d.ringsAtTime && canRing, enabled = canRing, onCheckedChange = { v -> update { it.copy(ringsAtTime = v) } })
+                        },
                     )
                 }
                 SettingRow(
@@ -439,7 +479,7 @@ fun CountdownEditorScreen(id: String?, prefill: CountdownPrefill?, onDone: () ->
         CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.countdowns_delete_confirm)) },
-            text = { Text(d.trimmedTitle) },
+            text = { Text(if (hasTimeAlarm) d.trimmedTitle + "\n" + stringResource(R.string.countdowns_delete_time_alarm) else d.trimmedTitle) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

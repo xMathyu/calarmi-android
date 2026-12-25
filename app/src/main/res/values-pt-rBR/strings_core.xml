@@ -236,7 +236,12 @@
     <string name="editor_create_countdown">Criar contagem regressiva</string>
     <string name="editor_countdown_footer">Conta os dias que faltam para a próxima vez que tocar, na aba Contagem regressiva.</string>
     <string name="editor_countdown_linked_footer">Este alarme pertence a esta contagem regressiva, que mostra todos os seus alarmes.</string>
-    <string name="editor_countdown_linked_shared_footer">Este alarme pertence a esta contagem regressiva, mas seus amigos do evento não o recebem. Para que toque para eles, convide-os abaixo.</string>
+    <string name="editor_countdown_who">Para quem toca?</string>
+    <string name="editor_countdown_for_all_footer">Vai tocar para todos que tiverem este evento no Calarmi, também para quem você convidar depois. Cada um pode desligar o seu.</string>
+    <string name="editor_countdown_only_me_footer">Só toca para você, mesmo que você compartilhe o evento.</string>
+    <string name="editor_countdown_guest_footer">Só toca para você. Os alarmes para todos são definidos por quem criou o evento.</string>
+    <string name="editor_countdown_from_event_footer">É um alarme para todos do evento. Você pode mudar seus avisos, desligá-lo ou apagá-lo: só muda no seu telefone.</string>
+    <string name="alarm_delete_only_here">Ele será removido só do seu telefone.</string>
     <string name="icon_kind_symbol">Símbolo</string>
     <string name="icon_kind_emoji">Emoji</string>
     <string name="icon_kind_photo">Foto</string>

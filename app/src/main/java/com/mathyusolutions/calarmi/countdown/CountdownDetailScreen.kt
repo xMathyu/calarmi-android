@@ -85,6 +85,8 @@ import com.mathyusolutions.calarmi.ui.components.Chevron
 import com.mathyusolutions.calarmi.ui.components.BarTextButton
 import androidx.compose.material.icons.filled.AddCircle
 import com.mathyusolutions.calarmi.domain.nextOccurrence
+import com.mathyusolutions.calarmi.domain.CountdownAlarms
+import com.mathyusolutions.calarmi.ui.alarms.PermissionBanner
 import com.mathyusolutions.calarmi.ui.alarms.ReminderRow
 import com.mathyusolutions.calarmi.ui.components.CategoryStyle
 import com.mathyusolutions.calarmi.ui.components.GroupedDivider
@@ -185,11 +187,18 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
                 // Sus alarmas (las creadas desde aquí, o la alarma de la que salió) y,
                 // mientras el evento no haya pasado, poner otra: ese día, a su hora o a las 9:00.
                 val canAddAlarm = !event.status(now).isPast
+                // Sin los permisos no suena ninguna: a quien aceptó una cuenta con alarmas se le dice aquí mismo.
+                if (alarms.any { it.isEnabled }) PermissionBanner()
                 if (alarms.isNotEmpty() || canAddAlarm) {
                     SectionCard(
                         title = if (alarms.isNotEmpty()) stringResource(R.string.tab_alarms) else null,
-                        // Compartida (propia o recibida): las alarmas no viajan con ella.
-                        footer = if (event.isSharedByMe || event.isReceivedShare) stringResource(R.string.countdowns_alarms_not_shared) else null,
+                        // Compartida: qué alarmas viajan con ella y cuáles no.
+                        footer = when {
+                            alarms.isEmpty() -> null
+                            event.isReceivedShare -> stringResource(R.string.countdowns_alarms_received_footer)
+                            event.isSharedByMe -> stringResource(R.string.countdowns_alarms_shared_footer)
+                            else -> null
+                        },
                     ) {
                         alarms.forEachIndexed { index, reminder ->
                             ReminderRow(
@@ -199,6 +208,7 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
                                 style = CategoryStyle.of(context, reminder, customs),
                                 onClick = { navigator.openReminder(reminder.id) },
                                 onToggle = { enabled -> scope.launch { container.reminders.setEnabled(reminder.id, enabled) } },
+                                forEveryone = reminder.countdownForAll || reminder.cameWithCountdown,
                             )
                             if (index < alarms.lastIndex || canAddAlarm) GroupedDivider(start = DS.lg + DS.avatarMd + DS.md)
                         }
@@ -298,7 +308,10 @@ fun CountdownDetailScreen(id: String, onBack: () -> Unit) {
         CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.countdowns_delete_confirm)) },
-            text = { Text(event.title) },
+            text = {
+                val hasTimeAlarm = alarms.any { it.id == CountdownAlarms.timeAlarmId(event.id) }
+                Text(if (hasTimeAlarm) event.title + "\n" + stringResource(R.string.countdowns_delete_time_alarm) else event.title)
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
