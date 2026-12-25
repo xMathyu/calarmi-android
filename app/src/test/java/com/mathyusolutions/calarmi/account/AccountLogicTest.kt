@@ -130,6 +130,15 @@ class AccountLogicTest {
         assertEquals(AuthFailure.OTHER, IllegalStateException().authFailure(AuthMethod.ACCOUNT))
     }
 
+    @Test fun resetMailFallsBackToFirebaseUnlessThereWereTooMany() {
+        // La función no está, falló o no hay red: Firebase manda el suyo o dice qué pasa.
+        for (failure in AuthFailure.entries - AuthFailure.TOO_MANY_REQUESTS) {
+            assertTrue(failure.name, PasswordResetMail.fallsBackToFirebase(failure))
+        }
+        // Demasiados pedidos: ya salieron varios, no se manda otro.
+        assertFalse(PasswordResetMail.fallsBackToFirebase(AuthFailure.TOO_MANY_REQUESTS))
+    }
+
     // ---------------------------------------------------------- Formulario
 
     @Test fun emailShape() {

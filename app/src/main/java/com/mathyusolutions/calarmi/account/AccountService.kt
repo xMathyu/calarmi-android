@@ -28,6 +28,7 @@ import com.mathyusolutions.calarmi.AppContainer
 import com.mathyusolutions.calarmi.R
 import com.mathyusolutions.calarmi.sharing.Cloud
 import com.mathyusolutions.calarmi.sharing.ShareMapping
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -62,6 +63,7 @@ fun Throwable.authFailure(method: AuthMethod): AuthFailure = when (this) {
     is FirebaseTooManyRequestsException -> AuthFailure.TOO_MANY_REQUESTS
     is FirebaseFunctionsException -> when (code) {
         FirebaseFunctionsException.Code.UNAVAILABLE, FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> AuthFailure.NETWORK
+        FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> AuthFailure.TOO_MANY_REQUESTS
         else -> cause?.authFailure(method) ?: AuthFailure.OTHER
     }
     is java.io.IOException -> AuthFailure.NETWORK
@@ -206,11 +208,28 @@ class AccountService(private val container: AppContainer) {
         finishSignIn(result, providerName = name)
     }
 
-    /** «¿Olvidaste tu contraseña?»: Firebase manda el enlace (en el idioma de la app). */
-    suspend fun sendPasswordReset(email: String) = operation(AuthMethod.EMAIL_SIGN_IN) {
-        val auth = Cloud.auth()
-        auth.setLanguageCode(sharing.language())
-        auth.sendPasswordResetEmail(email.trim()).await()
+    /**
+     * «¿Olvidaste tu contraseña?». El correo sale con el diseño de Calarmi, en el idioma
+     * de la app; si la función no contesta, sale el de Firebase. Ninguno de los dos dice
+     * si el correo tiene cuenta.
+     */
+    suspend fun sendPasswordReset(email: String) = operation<Unit>(AuthMethod.EMAIL_SIGN_IN) {
+        val address = email.trim()
+        val language = sharing.language()
+        try {
+            Cloud.functions().getHttpsCallable(PasswordResetMail.FUNCTION)
+                .withTimeout(PasswordResetMail.TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .call(mapOf("email" to address, "language" to language))
+                .await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!PasswordResetMail.fallsBackToFirebase(e.authFailure(AuthMethod.EMAIL_SIGN_IN))) throw e
+            Log.w(TAG, "${PasswordResetMail.FUNCTION} no mandó el correo; va el de Firebase", e)
+            val auth = Cloud.auth()
+            auth.setLanguageCode(language)
+            auth.sendPasswordResetEmail(address).await()
+        }
     }
 
     /**

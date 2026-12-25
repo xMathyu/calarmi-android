@@ -119,6 +119,19 @@ enum class AuthFailure {
     }
 }
 
+/**
+ * El correo de «¿Olvidaste tu contraseña?» con el diseño de Calarmi lo manda una
+ * función. Si no puede, lo manda Firebase, sin diseño: nadie se queda sin él.
+ */
+object PasswordResetMail {
+    const val FUNCTION = "sendPasswordReset"
+    /** Menos que los 70 s del SDK: la persona está mirando la pantalla. */
+    const val TIMEOUT_SECONDS = 15L
+
+    /** Con «demasiados intentos» no se le pide a Firebase: los correos ya salieron. */
+    fun fallsBackToFirebase(failure: AuthFailure): Boolean = failure != AuthFailure.TOO_MANY_REQUESTS
+}
+
 /** Lo mínimo que se pide antes de mandar el formulario. */
 object AccountForm {
     const val MIN_PASSWORD = 8
