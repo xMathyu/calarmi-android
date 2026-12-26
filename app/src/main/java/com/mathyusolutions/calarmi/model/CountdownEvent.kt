@@ -9,7 +9,7 @@ import java.util.UUID
 
 /**
  * Una fecha que se espera (un concierto, un viaje, un cumpleaños) y los días que
- * faltan. No suena: solo cuenta.
+ * faltan. Ella no suena: suenan sus alarmas (`Reminder.countdownId`).
  */
 @Entity(tableName = "countdowns")
 data class CountdownEvent(
@@ -34,11 +34,15 @@ data class CountdownEvent(
     val sharedByName: String? = null,
     @ColumnInfo(defaultValue = "0") val shareRevision: Long = 0,
     @ColumnInfo(defaultValue = "0") val sharePhotoRevision: Long = 0,
+    /** Recibidas: las alarmas para todos que esta persona quitó de su lista (ids separados por comas). */
+    val dismissedAlarms: String? = null,
 ) {
     /** Propia y compartida con otras personas. */
     val isSharedByMe: Boolean get() = shareId != null && !isReceivedShare
 
     val iconKind: ReminderIconKind get() = ReminderIconKind.fromRaw(iconKindRaw)
+
+    val dismissedAlarmIds: Set<String> get() = dismissedAlarms?.split(",")?.filter { it.isNotEmpty() }?.toSet().orEmpty()
 
     fun target(now: Long = System.currentTimeMillis()): Long =
         CountdownMath.target(date, includesTime, repeatsYearly, now)

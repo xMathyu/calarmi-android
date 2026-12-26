@@ -51,4 +51,12 @@ widget_preview_emoji	🎤	🎤	🎤
 widget_preview_time	7:30	7:30	7:30
 countdowns_set_alarm	Set an alarm for that day	Poner una alarma para ese día	Definir um alarme para esse dia
 countdowns_add_alarm	Add another alarm	Poner otra alarma	Definir outro alarme
-countdowns_alarms_not_shared	Alarms aren't shared with the event. To have one ring for your friends too, open it and tap “Invite friends”.	Las alarmas no se comparten con el evento. Para que a tus amigos les suene una, ábrela y toca «Invitar amigos».	Os alarmes não são compartilhados com o evento. Para que um toque também para seus amigos, abra-o e toque em “Convidar amigos”.
+countdowns_alarms_shared_footer	“For everyone” alarms also ring for your friends in the event. To change who an alarm is for, open it.	Las alarmas «Para todos» también les suenan a tus amigos del evento. Para cambiar para quién es una, ábrela.	Os alarmes “Para todos” também tocam para seus amigos do evento. Para mudar para quem é um alarme, abra-o.
+countdowns_alarms_received_footer	“For everyone” alarms are set by whoever created the event. You can turn them off or remove them just on your phone.	Las alarmas «Para todos» las pone quien creó el evento. Puedes apagarlas o quitarlas solo en tu teléfono.	Os alarmes “Para todos” são definidos por quem criou o evento. Você pode desligá-los ou removê-los só no seu telefone.
+countdowns_for_everyone	For everyone	Para todos	Para todos
+countdowns_only_me	Only me	Solo para mí	Só para mim
+countdowns_only_you	Only for you	Solo para ti	Só para você
+countdowns_time_alarm	Alarm at that time	Alarma a esa hora	Alarme nesse horário
+countdowns_time_alarm_footer	The alarm rings at the time of the event. If you invite someone, it rings for them too.	La alarma sonará a la hora del evento. Si invitas a alguien, también le sonará.	O alarme toca no horário do evento. Se você convidar alguém, também toca para essa pessoa.
+countdowns_time_alarm_passed	That time has already passed, so there won't be an alarm.	Esa hora ya pasó, así que no habrá alarma.	Esse horário já passou, então não haverá alarme.
+countdowns_delete_time_alarm	Its alarm at the time of the event will be deleted too.	También se borrará su alarma a la hora del evento.	O alarme no horário do evento também será apagado.

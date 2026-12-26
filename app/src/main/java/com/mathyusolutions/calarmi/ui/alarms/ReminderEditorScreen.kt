@@ -113,6 +113,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import com.mathyusolutions.calarmi.ui.components.CupertinoSwitch
+import com.mathyusolutions.calarmi.ui.components.SegmentedControl
 import com.mathyusolutions.calarmi.ui.components.CupertinoAlertDialog
 
 private const val MAX_LEAD_TIMES = 5
@@ -146,6 +147,8 @@ internal data class Draft(
     val createdAt: Long = System.currentTimeMillis(),
     /** La cuenta regresiva a la que pertenece (al crearla desde una, ya viene puesta). */
     val countdownId: String? = null,
+    /** En una alarma de una cuenta regresiva propia: también les suena a los invitados de la cuenta. */
+    val forAll: Boolean = false,
 ) {
     fun toReminder(): Reminder = Reminder(
         id = id,
@@ -174,6 +177,7 @@ internal data class Draft(
             category = r.customCategoryId?.let { CategorySelection.Custom(it) } ?: CategorySelection.Builtin(r.category),
             iconKind = r.iconKind, symbol = r.symbolName, photoPath = r.photoPath, tone = r.tone,
             challenge = r.challenge, isEnabled = r.isEnabled, createdAt = r.createdAt, countdownId = r.countdownId,
+            forAll = r.countdownForAll,
         )
 
         /** La próxima hora en punto. */
@@ -258,16 +262,27 @@ fun ReminderEditorScreen(
         if (current?.isReceivedShare == true) {
             sawReceived = true
             val fresh = Draft.from(current)
-            // El contenido es del dueño; los avisos, de quien la recibió (y quizá los está cambiando).
-            val mine = draft?.leadTimes
+            // El contenido es del dueño; los avisos, de quien la recibió (y quizá los está
+            // cambiando). En la que vino con una cuenta regresiva, también si está encendida.
+            val mine = draft
             original = fresh
-            draft = if (mine != null) fresh.copy(leadTimes = mine) else fresh
+            draft = if (mine != null) fresh.copy(leadTimes = mine.leadTimes, isEnabled = if (current.cameWithCountdown) mine.isEnabled else fresh.isEnabled) else fresh
         } else if (current == null && sawReceived) {
             // El dueño la borró o sacó a esta persona mientras miraba.
             onDone()
         }
     }
+    // Al crear una cuenta desde esta alarma, puede pasar a ser «para todos»: que se vea
+    // aquí y que un guardado posterior no lo deshaga.
+    LaunchedEffect(stored?.countdownForAll) {
+        val forAll = stored?.takeIf { !it.isReceivedShare }?.countdownForAll ?: return@LaunchedEffect
+        if (draft?.forAll == original?.forAll) {
+            draft = draft?.copy(forAll = forAll)
+            original = original?.copy(forAll = forAll)
+        }
+    }
     val received = stored?.isReceivedShare == true
+    val cameWithCountdown = stored?.cameWithCountdown == true
     val sharedByMe = stored?.isSharedByMe == true
     val readOnly = received
 
@@ -305,7 +320,7 @@ fun ReminderEditorScreen(
             return onDone()
         }
         scope.launch {
-            container.reminders.save(current.toReminder())
+            container.reminders.save(current.toReminder(), forAll = current.forAll)
             onDone()
         }
     }
@@ -330,7 +345,7 @@ fun ReminderEditorScreen(
             try {
                 if (current != original) {
                     // El contenido lo sube «Invitar» mismo: guardar sin avisar evita subirlo dos veces.
-                    container.reminders.save(current.toReminder(), syncRemote = false)
+                    container.reminders.save(current.toReminder(), syncRemote = false, forAll = current.forAll)
                     val saved = current.copy(isNew = false)
                     draft = saved
                     original = saved
@@ -539,7 +554,7 @@ fun ReminderEditorScreen(
                 icon = if (d.isEnabled) Icons.Filled.Notifications else Icons.Filled.NotificationsOff,
                 iconTint = style.color,
                 divider = false,
-                trailing = { CupertinoSwitch(checked = d.isEnabled, enabled = !readOnly, onCheckedChange = { v -> update { it.copy(isEnabled = v) } }) },
+                trailing = { CupertinoSwitch(checked = d.isEnabled, enabled = !readOnly || cameWithCountdown, onCheckedChange = { v -> update { it.copy(isEnabled = v) } }) },
             )
         }
 
@@ -553,10 +568,15 @@ fun ReminderEditorScreen(
         // Cuenta regresiva (una vez, mensual, anual)
         val next = nextRing(d)
         if (linkedEvent != null) {
-            // Si el evento está compartido y la alarma no, sus amigos no la reciben: se avisa
-            // (y «Invitar amigos» está justo debajo).
-            val eventShared = linkedEvent.isSharedByMe || linkedEvent.isReceivedShare
-            val footer = if (eventShared && !sharedByMe && !received) R.string.editor_countdown_linked_shared_footer else R.string.editor_countdown_linked_footer
+            // Solo quien creó la cuenta pone alarmas para todos, y solo con las suyas.
+            val canBeForAll = !linkedEvent.isReceivedShare && !received
+            val footer = when {
+                cameWithCountdown -> R.string.editor_countdown_from_event_footer
+                received -> R.string.editor_countdown_linked_footer
+                linkedEvent.isReceivedShare -> R.string.editor_countdown_guest_footer
+                d.forAll -> R.string.editor_countdown_for_all_footer
+                else -> R.string.editor_countdown_only_me_footer
+            }
             SectionCard(title = stringResource(R.string.tab_countdowns), footer = stringResource(footer)) {
                 SettingRow(
                     title = linkedEvent.title,
@@ -568,6 +588,16 @@ fun ReminderEditorScreen(
                     divider = false,
                     onClick = if (d.isNew) null else ({ navigator.openCountdown(linkedEvent.id) }),
                 )
+                if (canBeForAll) {
+                    Column(Modifier.padding(horizontal = DS.lg, vertical = DS.md), verticalArrangement = Arrangement.spacedBy(DS.sm)) {
+                        Text(stringResource(R.string.editor_countdown_who), style = MaterialTheme.typography.bodyLarge)
+                        SegmentedControl(
+                            options = listOf(stringResource(R.string.countdowns_only_me), stringResource(R.string.countdowns_for_everyone)),
+                            selectedIndex = if (d.forAll) 1 else 0,
+                            onSelect = { index -> update { it.copy(forAll = index == 1) } },
+                        )
+                    }
+                }
             }
         } else if (!delegated && next != null && (next.second is RecurrenceRule.Once || next.second is RecurrenceRule.Monthly || next.second is RecurrenceRule.Yearly)) {
             SectionCard(footer = stringResource(R.string.editor_countdown_footer)) {
@@ -591,7 +621,7 @@ fun ReminderEditorScreen(
                             // Se guarda antes, como al invitar: así la cuenta, al crearse, queda unida a ella.
                             val current = draft ?: return@launch
                             if (current != original) {
-                                container.reminders.save(current.toReminder())
+                                container.reminders.save(current.toReminder(), forAll = current.forAll)
                                 val saved = current.copy(isNew = false)
                                 draft = saved
                                 original = saved
@@ -649,7 +679,7 @@ fun ReminderEditorScreen(
             }
         }
 
-        if (received) {
+        if (received && !cameWithCountdown) {
             SectionCard {
                 SettingRow(
                     title = stringResource(R.string.sharing_leave),
@@ -720,10 +750,11 @@ fun ReminderEditorScreen(
         CupertinoAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.alarm_delete_confirm_title)) },
-            text = { Text(d.title) },
+            text = { Text(if (cameWithCountdown) d.title + "\n" + stringResource(R.string.alarm_delete_only_here) else d.title) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
+                    sawReceived = false
                     if (principal != null) {
                         container.sharing.delegation.deleteDelegated(principal, d.id)
                         onDone()

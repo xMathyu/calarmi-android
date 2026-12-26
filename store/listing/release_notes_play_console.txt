@@ -1,28 +1,28 @@
 <es-419>
-Recordatorios para no perderte nada:
-• La víspera te avisamos de un evento con alarma, un cumpleaños, un aniversario o una cuenta regresiva.
-• Ideas para sacarle provecho a la app en tus primeros días.
-• Solo cuando llevas un buen rato sin abrirla, como mucho uno al día. Actívalo o desactívalo en Ajustes › Notificaciones.
-• Ajustes más cortos y fáciles de leer.
+Cuentas regresivas que también suenan:
+• Ponle hora a una cuenta regresiva: ahora se ve en ella y su alarma se crea sola.
+• Si invitas a alguien, la alarma también le suena, con iPhone o Android. Cada uno puede apagar la suya.
+• ¿Agregas más alarmas al evento? Elige si cada una es para todos o solo para ti.
+• Para que les suene, tus invitados necesitan la versión nueva de Calarmi.
 </es-419>
 <en-US>
-Reminders so you don't miss a thing:
-• The evening before, we let you know about an event with an alarm, a birthday, an anniversary or a countdown.
-• A few tips to get the most out of the app in your first days.
-• Only when you haven't opened it in a while, at most one a day. Turn it on or off in Settings › Notifications.
-• Shorter, easier-to-read Settings.
+Countdowns that ring, too:
+• Add a time to a countdown: it now shows on it, and its alarm is created for you.
+• Invite someone and the alarm rings for them too, on iPhone or Android. Each person can turn theirs off.
+• Adding more alarms to the event? Choose whether each one is for everyone or only for you.
+• For it to ring for them, your guests need the new version of Calarmi.
 </en-US>
 <pt-BR>
-Lembretes para você não perder nada:
-• Na véspera, avisamos sobre um evento com alarme, um aniversário, uma data especial ou uma contagem regressiva.
-• Dicas para aproveitar melhor o app nos primeiros dias.
-• Só quando você fica um tempo sem abrir, no máximo um por dia. Ative ou desative em Ajustes › Notificações.
-• Configurações mais curtas e fáceis de ler.
+Contagens regressivas que também tocam:
+• Coloque um horário na contagem regressiva: agora ele aparece nela e o alarme é criado sozinho.
+• Se você convidar alguém, o alarme também toca para essa pessoa, no iPhone ou Android. Cada um pode desligar o seu.
+• Vai adicionar mais alarmes ao evento? Escolha se cada um é para todos ou só para você.
+• Para tocar para eles, seus convidados precisam da nova versão do Calarmi.
 </pt-BR>
 <de-DE>
-Erinnerungen, damit du nichts verpasst:
-• Am Vorabend informieren wir dich über ein Ereignis mit Wecker, einen Geburtstag, einen Jahrestag oder einen Countdown.
-• Tipps, um die App in den ersten Tagen besser zu nutzen.
-• Nur wenn du sie länger nicht geöffnet hast, höchstens einmal am Tag. In „Settings › Notifications" ein- oder ausschalten.
-• Kürzere, übersichtlichere Einstellungen.
+Countdowns, die auch klingeln:
+• Gib einem Countdown eine Uhrzeit: Sie wird jetzt angezeigt und der Wecker dafür automatisch erstellt.
+• Lädst du jemanden ein, klingelt der Wecker auch dort, auf iPhone oder Android. Jeder kann seinen eigenen ausschalten.
+• Weitere Wecker für das Ereignis? Wähle, ob sie für alle oder nur für dich sind.
+• Damit es bei deinen Gästen klingelt, brauchen sie die neue Version von Calarmi.
 </de-DE>

@@ -61,5 +61,13 @@
     <string name="widget_preview_time">7:30</string>
     <string name="countdowns_set_alarm">Definir um alarme para esse dia</string>
     <string name="countdowns_add_alarm">Definir outro alarme</string>
-    <string name="countdowns_alarms_not_shared">Os alarmes não são compartilhados com o evento. Para que um toque também para seus amigos, abra-o e toque em “Convidar amigos”.</string>
+    <string name="countdowns_alarms_shared_footer">Os alarmes “Para todos” também tocam para seus amigos do evento. Para mudar para quem é um alarme, abra-o.</string>
+    <string name="countdowns_alarms_received_footer">Os alarmes “Para todos” são definidos por quem criou o evento. Você pode desligá-los ou removê-los só no seu telefone.</string>
+    <string name="countdowns_for_everyone">Para todos</string>
+    <string name="countdowns_only_me">Só para mim</string>
+    <string name="countdowns_only_you">Só para você</string>
+    <string name="countdowns_time_alarm">Alarme nesse horário</string>
+    <string name="countdowns_time_alarm_footer">O alarme toca no horário do evento. Se você convidar alguém, também toca para essa pessoa.</string>
+    <string name="countdowns_time_alarm_passed">Esse horário já passou, então não haverá alarme.</string>
+    <string name="countdowns_delete_time_alarm">O alarme no horário do evento também será apagado.</string>
 </resources>

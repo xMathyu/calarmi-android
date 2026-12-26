@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -152,6 +153,7 @@ fun CountdownCard(
                     content, now,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.85f),
+                    timeOnItsOwnLine = true,
                 )
             }
             CountdownCounter(status, numberSize = 42.sp)
@@ -228,13 +230,52 @@ fun CountdownIconTile(iconKind: ReminderIconKind, iconValue: String, size: Dp, m
 fun countdownSymbol(iconKind: ReminderIconKind, iconValue: String): String =
     if (iconKind == ReminderIconKind.SYMBOL && !isEmojiIcon(iconValue) && SymbolIcons.has(iconValue)) iconValue else "calendar"
 
-/** «sáb, 15 nov 2026 · 21:00», y el símbolo de repetir si vuelve cada año. */
+/**
+ * «sáb, 15 nov 2026 · 21:00», y el símbolo de repetir si vuelve cada año.
+ *
+ * `timeOnItsOwnLine`: en la tarjeta, con el número grande al lado, la fecha y la hora no
+ * caben en una línea y la hora era lo que se cortaba: va debajo, con su reloj.
+ */
 @Composable
 fun CountdownDateLabel(
     content: CountdownCardContent,
     now: Long,
     style: TextStyle,
     color: Color,
+    modifier: Modifier = Modifier,
+    timeOnItsOwnLine: Boolean = false,
+) {
+    if (timeOnItsOwnLine && content.includesTime) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            DateLine(content, now, style, color, showsTime = false)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.xs)) {
+                Icon(
+                    Icons.Filled.Schedule,
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(with(LocalDensity.current) { style.fontSize.toDp() }),
+                )
+                Text(
+                    CountdownFormat.time(LocalContext.current, content.target(now)),
+                    style = style,
+                    fontWeight = FontWeight.SemiBold,
+                    color = color,
+                    maxLines = 1,
+                )
+            }
+        }
+    } else {
+        DateLine(content, now, style, color, showsTime = content.includesTime, modifier)
+    }
+}
+
+@Composable
+private fun DateLine(
+    content: CountdownCardContent,
+    now: Long,
+    style: TextStyle,
+    color: Color,
+    showsTime: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -256,7 +297,7 @@ fun CountdownDateLabel(
             )
         }
         Text(
-            CountdownFormat.date(context, content.target(now), content.includesTime),
+            CountdownFormat.date(context, content.target(now), showsTime),
             style = style,
             color = color,
             maxLines = 1,

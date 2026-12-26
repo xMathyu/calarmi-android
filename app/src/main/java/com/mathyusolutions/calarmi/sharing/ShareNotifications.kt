@@ -65,14 +65,33 @@ object ShareNotifications {
     fun scheduleChanged(context: Context, reminder: Reminder, ownerName: String?) {
         val owner = ownerName ?: context.getString(R.string.sharing_unknown_owner)
         val next = reminder.nextOccurrence()
-        val body = if (next != null) {
-            val locale = context.resources.configuration.locales[0]
-            val pattern = DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "EEEdMMMHHmm" else "EEEdMMMhmma")
-            context.getString(R.string.sharing_changed_will_ring, owner, SimpleDateFormat(pattern, locale).format(Date(next)))
-        } else {
-            context.getString(R.string.sharing_changed_no_more, owner)
-        }
+        val body = if (next != null) context.getString(R.string.sharing_changed_will_ring, owner, whenText(context, next))
+        else context.getString(R.string.sharing_changed_no_more, owner)
         post(context, reminder, body)
+    }
+
+    /** «lun, 24 nov, 7:30». */
+    private fun whenText(context: Context, millis: Long): String {
+        val locale = context.resources.configuration.locales[0]
+        val pattern = DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "EEEdMMMHHmm" else "EEEdMMMhmma")
+        return SimpleDateFormat(pattern, locale).format(Date(millis))
+    }
+
+    /**
+     * Lo que el dueño cambió en las alarmas para todos de una cuenta que esta persona ya
+     * tenía: «Ana agregó esta alarma a «Concierto» para todos. Sonará el …». Va a sonar
+     * aquí, así que se entera antes. De las que apagó, o que ya no iban a sonar, no se avisa.
+     */
+    fun countdownAlarmsChanged(context: Context, changes: CountdownAlarmSync.Changes, countdownTitle: String, ownerName: String?) {
+        val owner = ownerName ?: context.getString(R.string.sharing_unknown_owner)
+        changes.added.filter { it.isEnabled }.forEach { alarm ->
+            val next = alarm.nextOccurrence() ?: return@forEach
+            post(context, alarm, context.getString(R.string.sharing_countdown_alarm_added, owner, countdownTitle, whenText(context, next)))
+        }
+        changes.rescheduled.filter { it.isEnabled }.forEach { scheduleChanged(context, it, ownerName) }
+        changes.removed.filter(::isUpcoming).forEach { alarm ->
+            post(context, alarm, context.getString(R.string.sharing_countdown_alarm_removed, owner, countdownTitle))
+        }
     }
 
     /** «Ana la borró, así que ya no sonará». */

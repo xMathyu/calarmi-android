@@ -1,5 +1,5 @@
-Reminders so you don't miss a thing:
-• The evening before, we let you know about an event with an alarm, a birthday, an anniversary or a countdown.
-• A few tips to get the most out of the app in your first days.
-• Only when you haven't opened it in a while, at most one a day. Turn it on or off in Settings › Notifications.
-• Shorter, easier-to-read Settings.
+Countdowns that ring, too:
+• Add a time to a countdown: it now shows on it, and its alarm is created for you.
+• Invite someone and the alarm rings for them too, on iPhone or Android. Each person can turn theirs off.
+• Adding more alarms to the event? Choose whether each one is for everyone or only for you.
+• For it to ring for them, your guests need the new version of Calarmi.

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LinkOff
@@ -353,7 +354,12 @@ fun IncomingShareToast(status: IncomingShare?, onOpen: (IncomingShare.Added) -> 
                 ShareMapping.KIND_COUNTDOWN -> stringResource(R.string.sharing_toast_countdown, current.title.ifBlank { stringResource(R.string.sharing_kind_countdown) })
                 ShareMapping.KIND_DELEGATION -> stringResource(R.string.sharing_toast_delegation, current.title)
                 else -> stringResource(R.string.sharing_toast_alarm, current.title.ifBlank { stringResource(R.string.sharing_kind_alarm) })
-            } to current.ownerName?.takeIf { it.isNotBlank() && current.kind != ShareMapping.KIND_DELEGATION }?.let { stringResource(R.string.sharing_toast_by, it) }
+            } to when {
+                // Trae alarmas que van a sonar aquí: es lo que hay que saber.
+                current.alarmCount > 0 -> pluralStringResource(R.plurals.sharing_toast_alarms, current.alarmCount, current.alarmCount)
+                current.kind == ShareMapping.KIND_DELEGATION -> null
+                else -> current.ownerName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.sharing_toast_by, it) }
+            }
         }
         Surface(
             shape = RoundedCornerShape(DS.radiusLg),
@@ -470,6 +476,16 @@ fun InviteSheet(token: String, onDismiss: () -> Unit, onAccepted: (SharingServic
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
+                    // Aceptar la cuenta es aceptar sus alarmas: se dice antes.
+                    if (info.kind == ShareMapping.KIND_COUNTDOWN && info.alarmCount > 0) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sm)) {
+                            Icon(Icons.Filled.Alarm, null, tint = LocalAccent.current, modifier = Modifier.size(20.dp))
+                            Text(
+                                pluralStringResource(R.plurals.sharing_invite_alarms, info.alarmCount, info.alarmCount),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
                     Spacer(Modifier.size(DS.sm))
                     Button(
                         onClick = {

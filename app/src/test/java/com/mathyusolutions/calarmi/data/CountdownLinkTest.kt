@@ -26,6 +26,11 @@ class CountdownLinkTest {
         assertNull(Reminder(id = "a", title = "Despertar", countdownId = "c1").keepingSyncFields(stored).countdownId)
     }
 
+    @Test fun editingKeepsWhoItRingsFor() {
+        val stored = Reminder(id = "a", title = "Concierto", countdownId = "c1", countdownForAll = true)
+        assertEquals(true, Reminder(id = "a", title = "Concierto (pista)").keepingSyncFields(stored).countdownForAll)
+    }
+
     @Test fun prefillWithoutAlarmStillDecodes() {
         // Un estado de navegación guardado antes de existir `reminderId`.
         val prefill = AppJson.decodeFromString(CountdownPrefill.serializer(), """{"title":"Viaje","date":1}""")

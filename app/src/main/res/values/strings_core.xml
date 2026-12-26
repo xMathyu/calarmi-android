@@ -232,7 +232,12 @@
     <string name="editor_create_countdown">Create countdown</string>
     <string name="editor_countdown_footer">Counts down the days until it next rings, in the Countdown tab.</string>
     <string name="editor_countdown_linked_footer">This alarm belongs to this countdown, which shows all of its alarms.</string>
-    <string name="editor_countdown_linked_shared_footer">This alarm belongs to this countdown, but friends in the event don\'t get it. To have it ring for them, invite them below.</string>
+    <string name="editor_countdown_who">Who does it ring for?</string>
+    <string name="editor_countdown_for_all_footer">It\'ll ring for everyone who has this event in Calarmi, including people you invite later. Each person can turn theirs off.</string>
+    <string name="editor_countdown_only_me_footer">It only rings for you, even if you share the event.</string>
+    <string name="editor_countdown_guest_footer">It only rings for you. Alarms for everyone are set by whoever created the event.</string>
+    <string name="editor_countdown_from_event_footer">This is an alarm for everyone in the event. You can change your alerts, turn it off or delete it: it only changes on your phone.</string>
+    <string name="alarm_delete_only_here">It will be removed only from your phone.</string>
     <string name="icon_kind_symbol">Symbol</string>
     <string name="icon_kind_emoji">Emoji</string>
     <string name="icon_kind_photo">Photo</string>

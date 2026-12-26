@@ -96,11 +96,22 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE countdownId = :countdownId ORDER BY date")
     fun observeForCountdown(countdownId: String): Flow<List<Reminder>>
 
-    @Query("UPDATE reminders SET countdownId = :countdownId WHERE id = :id")
-    suspend fun setCountdown(id: String, countdownId: String?)
+    @Query("SELECT * FROM reminders WHERE countdownId = :countdownId ORDER BY date")
+    suspend fun ofCountdown(countdownId: String): List<Reminder>
+
+    /** Las propias «para todos» de una cuenta: las que viajan dentro de su share. */
+    @Query("SELECT * FROM reminders WHERE countdownId = :countdownId AND countdownForAll = 1 AND isReceivedShare = 0 ORDER BY createdAt, id")
+    suspend fun forAll(countdownId: String): List<Reminder>
+
+    /** Las que vinieron dentro de una cuenta recibida (ver `Reminder.cameWithCountdown`). */
+    @Query("SELECT * FROM reminders WHERE isReceivedShare = 1 AND shareId = :countdownId AND id != :countdownId")
+    suspend fun cameWith(countdownId: String): List<Reminder>
+
+    @Query("UPDATE reminders SET countdownId = :countdownId, countdownForAll = :forAll WHERE id = :id")
+    suspend fun setCountdown(id: String, countdownId: String?, forAll: Boolean)
 
     /** Se borró la cuenta: sus alarmas siguen, ya sueltas. */
-    @Query("UPDATE reminders SET countdownId = NULL WHERE countdownId = :countdownId")
+    @Query("UPDATE reminders SET countdownId = NULL, countdownForAll = 0 WHERE countdownId = :countdownId")
     suspend fun clearCountdown(countdownId: String)
 }
 
@@ -143,11 +154,18 @@ interface CountdownDao {
 
     @Query("UPDATE countdowns SET shareId = :shareId, sharePhotoRevision = :photoRevision WHERE id = :id")
     suspend fun setShare(id: String, shareId: String?, photoRevision: Long)
+
+    @Query("UPDATE countdowns SET dismissedAlarms = :ids WHERE id = :id")
+    suspend fun setDismissedAlarms(id: String, ids: String?)
+
+    /** Que la próxima lectura vuelva a aplicar una recibida, aunque su revisión sea la misma. */
+    @Query("UPDATE countdowns SET shareRevision = 0 WHERE id = :id AND isReceivedShare = 1")
+    suspend fun reapply(id: String)
 }
 
 @Database(
     entities = [Reminder::class, CustomCategory::class, CountdownEvent::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -164,7 +182,7 @@ abstract class AppDatabase : RoomDatabase() {
          */
         fun create(storage: Context): AppDatabase =
             Room.databaseBuilder(storage, AppDatabase::class.java, "calarmi.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
 
         /**
@@ -192,6 +210,21 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `reminders` ADD COLUMN `countdownId` TEXT")
+            }
+        }
+
+        /**
+         * v4: las alarmas «para todos» de una cuenta regresiva. Las que ya había
+         * quedan como estaban (solo de esta persona). Las cuentas recibidas se vuelven
+         * a aplicar en la próxima lectura: pueden traer alarmas que la versión
+         * anterior no veía.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `reminders` ADD COLUMN `countdownForAll` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `reminders` ADD COLUMN `mutedByMe` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `countdowns` ADD COLUMN `dismissedAlarms` TEXT")
+                db.execSQL("UPDATE `countdowns` SET `shareRevision` = 0 WHERE `isReceivedShare` = 1")
             }
         }
     }

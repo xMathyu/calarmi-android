@@ -1,6 +1,7 @@
 package com.mathyusolutions.calarmi.sharing
 
 import com.google.firebase.Timestamp
+import com.mathyusolutions.calarmi.domain.CountdownAlarms
 import com.mathyusolutions.calarmi.model.AlarmLeadTime
 import com.mathyusolutions.calarmi.model.AlarmSchedule
 import com.mathyusolutions.calarmi.model.AlarmTone
@@ -194,7 +195,12 @@ object ShareMapping {
 
     // ------------------------------------------------------------- Countdown
 
-    fun countdownMap(event: CountdownEvent): Map<String, Any> {
+    /**
+     * `alarms`: las alarmas «para todos» de la cuenta (`countdownAlarmMap`). La lista va
+     * siempre, aunque esté vacía: que falte quiere decir que escribió el share una
+     * versión que no las conoce, y entonces nadie las da por quitadas.
+     */
+    fun countdownMap(event: CountdownEvent, alarms: List<Map<String, Any>> = emptyList()): Map<String, Any> {
         val map = linkedMapOf<String, Any>(
             "title" to clipped(event.title, MAX_TITLE, fallback = "Cuenta regresiva"),
             "date" to Date(event.date),
@@ -203,10 +209,32 @@ object ShareMapping {
             "colorHex" to event.colorHex.take(9),
             "iconKindRaw" to event.iconKindRaw,
             "iconValue" to event.iconValue.take(100),
+            "alarms" to alarms.take(CountdownAlarms.MAX_SHARED),
         )
         event.notes?.trim()?.takeIf { it.isNotEmpty() }?.let { map["notes"] = it.take(MAX_NOTES) }
         return map
     }
+
+    /**
+     * Una alarma «para todos» dentro de la cuenta: el mismo mapa `Alarm` de una
+     * compartida, con su `id`. Su foto no viaja (el share solo lleva una, la de la
+     * cuenta): en su lugar va el símbolo de la categoría.
+     */
+    fun countdownAlarmMap(reminder: Reminder, custom: CustomCategory?): Map<String, Any> {
+        val icon = if (reminder.iconKind != ReminderIconKind.PHOTO) reminder else reminder.copy(
+            iconKindRaw = ReminderIconKind.SYMBOL.raw,
+            symbolName = custom?.takeIf { it.iconKind == ReminderIconKind.SYMBOL }?.iconValue ?: reminder.category.defaultSymbol,
+        )
+        return alarmMap(icon, custom) + ("id" to reminder.id)
+    }
+
+    /** Los mapas de las alarmas «para todos» de una cuenta, por id. `null` si el share no trae la lista. */
+    fun countdownAlarms(value: Any?): List<Pair<String, Map<*, *>>>? =
+        ((value as? Map<*, *>)?.get("alarms") as? List<*>)?.mapNotNull { item ->
+            val map = item as? Map<*, *> ?: return@mapNotNull null
+            val id = (map["id"] as? String)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            id to map
+        }
 
     fun countdown(id: String, value: Any?): CountdownEvent? {
         val map = value as? Map<*, *> ?: return null
@@ -230,7 +258,8 @@ object ShareMapping {
     /**
      * Lo que dibuja la página de invitación (y la tarjeta del enlace).
      * `repeatsYearly`: una cuenta anual (un cumpleaños) o una alarma cuyo horario
-     * principal es anual; la web muestra entonces la próxima vez.
+     * principal es anual; la web muestra entonces la próxima vez. `alarmCount`: cuántas
+     * alarmas para todos trae una cuenta, para decirlo antes de aceptarla.
      */
     fun previewMap(
         title: String,
@@ -242,6 +271,7 @@ object ShareMapping {
         emoji: String? = null,
         symbol: String? = null,
         repeatsYearly: Boolean = false,
+        alarmCount: Int = 0,
     ): Map<String, Any> {
         val map = linkedMapOf<String, Any>(
             "title" to clipped(title, MAX_TITLE, fallback = "Calarmi"),
@@ -254,6 +284,7 @@ object ShareMapping {
         tintHex?.let { map["tintHex"] = it }
         emoji?.let { map["emoji"] = it }
         symbol?.let { map["symbol"] = it }
+        if (alarmCount > 0) map["alarmCount"] = alarmCount
         return map
     }
 

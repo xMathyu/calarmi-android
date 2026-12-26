@@ -38,7 +38,8 @@ data class Reminder(
     // los conserva al guardar y solo los cambia la capa de lo compartido.
     /**
      * El `shares/{id}` al que está unida. En una propia es su mismo `id` (está
-     * compartida); en una recibida, el del dueño (que también es su `id` local).
+     * compartida); en una recibida, el del dueño (que también es su `id` local) o,
+     * si vino con una cuenta regresiva, el de la cuenta (`cameWithCountdown`).
      */
     val shareId: String? = null,
     /** La compartió otra persona: el contenido es suyo y aquí solo se mira. */
@@ -58,9 +59,23 @@ data class Reminder(
      * esta alarma. Solo de este teléfono: no viaja a lo compartido.
      */
     val countdownId: String? = null,
+    /**
+     * Propias, con cuenta regresiva: «Para todos». Viaja dentro del share de la
+     * cuenta y también les suena a sus invitados; si no, es solo de esta persona.
+     */
+    @ColumnInfo(defaultValue = "0") val countdownForAll: Boolean = false,
+    /** Las que vinieron con una cuenta: esta persona la apagó aquí, aunque el dueño la tenga encendida. */
+    @ColumnInfo(defaultValue = "0") val mutedByMe: Boolean = false,
 ) {
     /** Propia y compartida con otras personas. */
     val isSharedByMe: Boolean get() = shareId != null && !isReceivedShare
+
+    /**
+     * Vino dentro de una cuenta regresiva que compartió otra persona («Para todos»):
+     * su `shareId` es el de la cuenta, no el suyo. Aquí se puede apagar o quitar sin
+     * tocar la de los demás.
+     */
+    val cameWithCountdown: Boolean get() = isReceivedShare && shareId != null && shareId != id
 
     val category: ReminderCategory get() = ReminderCategory.fromRaw(categoryRaw)
     val iconKind: ReminderIconKind get() = ReminderIconKind.fromRaw(iconKindRaw)
