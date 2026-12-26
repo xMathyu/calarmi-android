@@ -1,5 +1,5 @@
-Lembretes para você não perder nada:
-• Na véspera, avisamos sobre um evento com alarme, um aniversário, uma data especial ou uma contagem regressiva.
-• Dicas para aproveitar melhor o app nos primeiros dias.
-• Só quando você fica um tempo sem abrir, no máximo um por dia. Ative ou desative em Ajustes › Notificações.
-• Configurações mais curtas e fáceis de ler.
+Contagens regressivas que também tocam:
+• Coloque um horário na contagem regressiva: agora ele aparece nela e o alarme é criado sozinho.
+• Se você convidar alguém, o alarme também toca para essa pessoa, no iPhone ou Android. Cada um pode desligar o seu.
+• Vai adicionar mais alarmes ao evento? Escolha se cada um é para todos ou só para você.
+• Para tocar para eles, seus convidados precisam da nova versão do Calarmi.

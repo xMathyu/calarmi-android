@@ -1,5 +1,5 @@
-Recordatorios para no perderte nada:
-• La víspera te avisamos de un evento con alarma, un cumpleaños, un aniversario o una cuenta regresiva.
-• Ideas para sacarle provecho a la app en tus primeros días.
-• Solo cuando llevas un buen rato sin abrirla, como mucho uno al día. Actívalo o desactívalo en Ajustes › Notificaciones.
-• Ajustes más cortos y fáciles de leer.
+Cuentas regresivas que también suenan:
+• Ponle hora a una cuenta regresiva: ahora se ve en ella y su alarma se crea sola.
+• Si invitas a alguien, la alarma también le suena, con iPhone o Android. Cada uno puede apagar la suya.
+• ¿Agregas más alarmas al evento? Elige si cada una es para todos o solo para ti.
+• Para que les suene, tus invitados necesitan la versión nueva de Calarmi.

@@ -1,5 +1,5 @@
-Erinnerungen, damit du nichts verpasst:
-• Am Vorabend informieren wir dich über ein Ereignis mit Wecker, einen Geburtstag, einen Jahrestag oder einen Countdown.
-• Tipps, um die App in den ersten Tagen besser zu nutzen.
-• Nur wenn du sie länger nicht geöffnet hast, höchstens einmal am Tag. In „Settings › Notifications" ein- oder ausschalten.
-• Kürzere, übersichtlichere Einstellungen.
+Countdowns, die auch klingeln:
+• Gib einem Countdown eine Uhrzeit: Sie wird jetzt angezeigt und der Wecker dafür automatisch erstellt.
+• Lädst du jemanden ein, klingelt der Wecker auch dort, auf iPhone oder Android. Jeder kann seinen eigenen ausschalten.
+• Weitere Wecker für das Ereignis? Wähle, ob sie für alle oder nur für dich sind.
+• Damit es bei deinen Gästen klingelt, brauchen sie die neue Version von Calarmi.
